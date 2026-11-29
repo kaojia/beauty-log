@@ -157,3 +157,30 @@ export function Sheet({ open, onClose, children, title }: { open: boolean; onClo
 export function Empty({ children }: { children: ReactNode }) {
   return <div className="px-6 py-14 text-center text-sm leading-relaxed text-stone-400">{children}</div>
 }
+
+/** 星等：可點選（onChange）或唯讀顯示 */
+export function Stars({ value, onChange, size = 'text-2xl' }: { value?: number; onChange?: (v: number | undefined) => void; size?: string }) {
+  const v = value ?? 0
+  return (
+    <div className={`flex gap-0.5 ${size} leading-none`} role={onChange ? 'radiogroup' : undefined} aria-label={`${v} 顆星`}>
+      {[1, 2, 3, 4, 5].map((n) =>
+        onChange ? (
+          <button
+            key={n}
+            type="button"
+            aria-label={`${n} 顆星`}
+            // 再點一次目前的星等 → 取消評分
+            onClick={() => onChange(n === v ? undefined : n)}
+            className={`px-0.5 transition active:scale-90 ${n <= v ? 'text-amber-400' : 'text-stone-300 dark:text-stone-600'}`}
+          >
+            ★
+          </button>
+        ) : (
+          <span key={n} className={n <= v ? 'text-amber-400' : 'text-stone-300 dark:text-stone-600'}>
+            ★
+          </span>
+        ),
+      )}
+    </div>
+  )
+}

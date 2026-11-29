@@ -23,6 +23,8 @@ export interface Product {
   reaction: boolean
   notes: string
   image_error?: string
+  /** 評分 1–5 顆星，未評分為 undefined */
+  stars?: number
   /** 使用心得，新的在前 */
   reviews?: Review[]
 }

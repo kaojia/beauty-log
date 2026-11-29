@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react'
-import { PageHeader, ProductImage } from '../components/ui'
+import { PageHeader, ProductImage, Stars } from '../components/ui'
 import { daysBetween, paoExpiry, ymd } from '../lib/date'
 import { go } from '../lib/route'
 import { deleteProduct, loadAllMonths, upsertProduct, useStore } from '../lib/store'
@@ -98,6 +98,9 @@ export default function ProductDetail({ productId }: { productId: string }) {
             <span className="mt-1 inline-block rounded-full bg-rose-ink/10 px-2.5 py-0.5 text-xs font-semibold text-rose-ink dark:bg-rose-300/15 dark:text-rose-200">
               {STATUS_LABEL[p.status]}
             </span>
+            <div className="mt-2">
+              <Stars value={p.stars} onChange={(v) => upsertProduct({ ...p, stars: v }, false)} />
+            </div>
           </div>
         </div>
 
