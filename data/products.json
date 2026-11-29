@@ -846,9 +846,9 @@
     "category": "唇彩",
     "size": "",
     "price": 274,
-    "source_url": "",
-    "image": null,
-    "image_status": null,
+    "source_url": "https://fwee.com.tw/products/3d%E9%80%8F%E6%98%8E%E6%B0%B4%E6%99%B6%E5%94%87%E5%BD%A9%E5%A5%B6%E8%8C%B6%E7%B3%BB%E5%88%97",
+    "image": "images/products/p_20261129_s042-6bd82bd2.webp",
+    "image_status": "done",
     "status": "stock",
     "purchased_at": "2026-11-29",
     "opened_at": null,
@@ -857,7 +857,8 @@
     "barcode": "",
     "rating": null,
     "reaction": false,
-    "notes": ""
+    "notes": "",
+    "image_base": "images/products/p_20261129_s042-base-f26eac2f.webp"
   },
   {
     "id": "p_20261129_s045",
