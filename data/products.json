@@ -1999,6 +1999,7 @@
     "barcode": "",
     "rating": null,
     "reaction": false,
-    "notes": ""
+    "notes": "",
+    "stars": 5
   }
 ]
