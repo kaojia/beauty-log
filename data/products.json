@@ -598,9 +598,9 @@
     "category": "腮紅",
     "size": "",
     "price": 288,
-    "source_url": "https://global.oliveyoung.com/product/detail?prdtNo=GA260641155",
+    "source_url": "https://www.yesstyle.com/en/info.html/pid.1137034142",
     "image": "images/products/p_20261129_s030-4cfbb8aa.webp",
-    "image_status": "failed",
+    "image_status": "pending",
     "status": "stock",
     "purchased_at": null,
     "opened_at": null,
@@ -609,9 +609,7 @@
     "barcode": "",
     "rating": null,
     "reaction": false,
-    "notes": "",
-    "image_url": "https://cdn-image.oliveyoung.com/item/1967/adf61d94-6a1e-4389-9e96-fa8732e6cd2c.png",
-    "image_error": "頁面上找不到 og:image / twitter:image / JSON-LD 圖片"
+    "notes": ""
   },
   {
     "id": "p_20261129_s031",
