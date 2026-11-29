@@ -25,7 +25,7 @@ export function ProductImage({ product, className = '' }: { product: Product | u
           onError={() => setBroken(true)}
           // 自己拍的照片填滿；商店抓來的商品圖完整顯示（長條的管狀產品才不會被切掉）
           className={`h-full w-full ${
-            preview || product?.image_status === 'manual' ? 'object-cover' : 'bg-white object-contain p-[6%]'
+            preview || product?.image_status === 'manual' ? 'object-cover' : 'bg-white object-contain'
           }`}
         />
       ) : (
