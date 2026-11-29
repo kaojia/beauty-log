@@ -488,5 +488,25 @@
     "rating": null,
     "reaction": false,
     "notes": ""
+  },
+  {
+    "id": "p_20261129_s025",
+    "name": "妝前乳（粉紅）",
+    "brand": "Fwee",
+    "category": "底妝",
+    "size": "",
+    "price": null,
+    "source_url": "",
+    "image": null,
+    "image_status": null,
+    "status": "stock",
+    "purchased_at": null,
+    "opened_at": null,
+    "finished_at": null,
+    "pao_months": 12,
+    "barcode": "",
+    "rating": null,
+    "reaction": false,
+    "notes": ""
   }
 ]
