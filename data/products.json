@@ -272,7 +272,7 @@
     "price": null,
     "source_url": "https://tw.iherb.com/pr/vt-cosmetics-reedle-shot-100-1-69-fl-oz-50-ml/128671",
     "image": "images/products/p_20261129_s014-494f4a24.webp",
-    "image_status": "done",
+    "image_status": "pending",
     "status": "in_use",
     "purchased_at": null,
     "opened_at": "2025-12-06",
@@ -282,7 +282,7 @@
     "rating": null,
     "reaction": false,
     "notes": "",
-    "image_url": "https://cloudinary.images-iherb.com/image/upload/f_auto,q_auto:eco/images/vct/vct67836/s/65.jpg"
+    "image_url": "https://cloudinary.images-iherb.com/image/upload/f_auto,q_auto:eco/images/vct/vct67836/l/65.jpg"
   },
   {
     "id": "p_20261129_s015",
