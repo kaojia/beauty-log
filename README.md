@@ -9,7 +9,7 @@
 ## 目前進度
 
 - [x] **Phase 1**：PWA、Token 設定頁、GitHub 讀寫模組（sha 衝突重試、離線佇列）、產品庫 CRUD（手動上傳圖片）、今日打卡、月曆
-- [ ] Phase 2：自動抓產品圖（GitHub Action）
+- [x] **Phase 2**：自動抓產品圖（`scripts/fetch_images.py` + `fetch-images.yml`，data 與 main 各一份）
 - [ ] Phase 3：空瓶流程與統計、防重複提醒、流程模板管理
 - [ ] Phase 4：條碼掃描、評價／過敏標記、待買清單、CSV 匯出
 
