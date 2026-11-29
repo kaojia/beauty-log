@@ -122,9 +122,9 @@
   {
     "size": "",
     "price": null,
-    "source_url": "https://www.hwahae.com/en/products/2026222",
+    "source_url": "https://www.sayweee.com/zh/product/-Round-Lab-Birch-Tone-Up-Suncream-Korean-Ver/2854555",
     "image": null,
-    "image_status": "failed",
+    "image_status": "pending",
     "status": "in_use",
     "purchased_at": null,
     "opened_at": "2026-06-01",
@@ -137,8 +137,7 @@
     "id": "p_20261129_s007",
     "brand": "Round Lab",
     "name": "潤色素顏霜",
-    "category": "底妝",
-    "image_error": "頁面上找不到 og:image / twitter:image / JSON-LD 圖片"
+    "category": "底妝"
   },
   {
     "size": "",
