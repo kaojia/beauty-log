@@ -1404,5 +1404,26 @@
     "reaction": false,
     "notes": "",
     "image_base": "images/products/p_20261129_s070-97ca6a27.webp"
+  },
+  {
+    "id": "p_20261129_s071",
+    "brand": "L'Oréal Paris",
+    "name": "溫和眼唇卸妝液 125ml",
+    "category": "卸妝",
+    "size": "125ml",
+    "price": 223,
+    "source_url": "https://24h.pchome.com.tw/prod/DAAM79-A900I1Q1B",
+    "image_url": "https://img.pchome.com.tw/cs/items/DAAM79A900I1Q1B/000001_1730800039.jpg",
+    "image": null,
+    "image_status": "pending",
+    "status": "in_use",
+    "purchased_at": null,
+    "opened_at": "2026-11-28",
+    "finished_at": null,
+    "pao_months": 12,
+    "barcode": "",
+    "rating": null,
+    "reaction": false,
+    "notes": ""
   }
 ]
