@@ -1071,5 +1071,25 @@
     "rating": null,
     "reaction": false,
     "notes": ""
+  },
+  {
+    "id": "p_20261129_s056",
+    "name": "Waterful Glow Tint 19 Mulberry Shell",
+    "brand": "WAKEMAKE",
+    "category": "唇彩",
+    "size": "",
+    "price": null,
+    "source_url": "",
+    "image": "images/products/p_20261129_s056-95730768.webp",
+    "image_status": "done",
+    "status": "in_use",
+    "purchased_at": null,
+    "opened_at": null,
+    "finished_at": null,
+    "pao_months": 12,
+    "barcode": "",
+    "rating": null,
+    "reaction": false,
+    "notes": ""
   }
 ]
