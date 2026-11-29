@@ -115,7 +115,7 @@ export default function TodayPage() {
                 <button
                   key={p.id}
                   onClick={() => toggle(p.id)}
-                  className={`card relative overflow-hidden text-left transition active:scale-[0.97] ${
+                  className={`card relative flex flex-col justify-start overflow-hidden text-left transition active:scale-[0.97] ${
                     on ? 'ring-2 ring-rose-ink dark:ring-rose-300' : ''
                   }`}
                   aria-pressed={on}
