@@ -143,9 +143,9 @@
   {
     "size": "",
     "price": null,
-    "source_url": "https://www.yesstyle.com/en/fwee-post-spa-glowing/info.html/pid.1136684837",
+    "source_url": "https://global.oliveyoung.com/product/detail?prdtNo=GA260238183",
     "image": "images/products/p_20261129_s008-2630a0db.webp",
-    "image_status": "done",
+    "image_status": "pending",
     "status": "in_use",
     "purchased_at": null,
     "opened_at": "2026-11-15",
@@ -157,8 +157,9 @@
     "notes": "",
     "id": "p_20261129_s008",
     "brand": "Fwee",
-    "name": "素顏霜（藍）",
-    "category": "底妝"
+    "name": "Spa Glowing UV 素顏霜（藍）",
+    "category": "底妝",
+    "image_url": "https://cdn-image.oliveyoung.com/prdtImg/1508/335ef384-e942-4436-b17e-ca29ba1e0a57.jpg"
   },
   {
     "size": "",
