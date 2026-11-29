@@ -42,9 +42,9 @@
   {
     "size": "",
     "price": null,
-    "source_url": "",
+    "source_url": "https://canmakeusa.com/products/canmake-moist-prism-primer",
     "image": null,
-    "image_status": null,
+    "image_status": "pending",
     "status": "in_use",
     "purchased_at": null,
     "opened_at": "2025-08-01",
@@ -56,15 +56,15 @@
     "notes": "開封日只記到月份",
     "id": "p_20261129_s003",
     "brand": "Canmake",
-    "name": "潤色妝前",
+    "name": "保濕提亮妝前乳 Moist Prism Primer（黃色）",
     "category": "底妝"
   },
   {
     "size": "",
     "price": null,
-    "source_url": "",
+    "source_url": "https://japanwithlovestore.com/products/chacott-lasting-base-makeup-foundation-natural-pink-spf50-40g",
     "image": null,
-    "image_status": null,
+    "image_status": "pending",
     "status": "in_use",
     "purchased_at": null,
     "opened_at": "2025-08-01",
@@ -73,18 +73,18 @@
     "barcode": "",
     "rating": null,
     "reaction": false,
-    "notes": "開封日只記到月份；品名與類別待補",
+    "notes": "開封日只記到月份",
     "id": "p_20261129_s004",
-    "brand": "Chalotte",
-    "name": "Chalotte",
-    "category": "其他"
+    "brand": "Chacott",
+    "name": "持久服貼妝前乳 560 Natural Pink",
+    "category": "底妝"
   },
   {
     "size": "",
     "price": null,
-    "source_url": "",
+    "source_url": "https://www.sayweee.com/en/product/CPB-Voile-Vreme-Correcting-Cream-Moisture-40-2/2119703",
     "image": null,
-    "image_status": null,
+    "image_status": "pending",
     "status": "in_use",
     "purchased_at": null,
     "opened_at": null,
@@ -96,15 +96,15 @@
     "notes": "第三條",
     "id": "p_20261129_s005",
     "brand": "肌膚之鑰",
-    "name": "妝前",
+    "name": "光采無瑕妝前凝霜",
     "category": "底妝"
   },
   {
     "size": "",
     "price": null,
-    "source_url": "",
+    "source_url": "https://int.japanesetaste.com/products/maquillage-dramatic-skin-sensor-makeup-base-lavender-spf50-25ml",
     "image": null,
-    "image_status": null,
+    "image_status": "pending",
     "status": "in_use",
     "purchased_at": null,
     "opened_at": null,
@@ -116,7 +116,7 @@
     "notes": "第三瓶",
     "id": "p_20261129_s006",
     "brand": "心機美妝",
-    "name": "妝前乳",
+    "name": "星魅平衡持粧控粧前乳 NEO（紫色）",
     "category": "底妝"
   },
   {
@@ -202,9 +202,9 @@
   {
     "size": "",
     "price": null,
-    "source_url": "",
+    "source_url": "https://www.dodoskin.com/products/espoir-silk-skin-layer-cushion-only-refill-13g-4-shades-selection",
     "image": null,
-    "image_status": null,
+    "image_status": "pending",
     "status": "in_use",
     "purchased_at": null,
     "opened_at": "2026-11-29",
@@ -216,7 +216,7 @@
     "notes": "",
     "id": "p_20261129_s011",
     "brand": "Espoir",
-    "name": "BB 霜",
+    "name": "Silk Skin Layer Cushion（含補充蕊）",
     "category": "底妝"
   }
 ]
