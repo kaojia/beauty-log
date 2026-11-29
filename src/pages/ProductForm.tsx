@@ -1,4 +1,4 @@
-import { useRef, useState, type ReactNode } from 'react'
+import { useRef, useState, type ReactNode, useEffect } from 'react'
 import { PageHeader, ProductImage } from '../components/ui'
 import { newProductId, ymd } from '../lib/date'
 import { compressImage, savePreview } from '../lib/image'
@@ -29,12 +29,20 @@ function blank(): Product {
   }
 }
 
-function Field({ label, children }: { label: string; children: ReactNode }) {
+function Field({ label, children, onClear }: { label: string; children: ReactNode; onClear?: () => void }) {
   return (
-    <label className="block min-w-0">
-      <span className="label">{label}</span>
-      {children}
-    </label>
+    <div className="block min-w-0">
+      <div className="flex items-baseline justify-between">
+        <span className="label">{label}</span>
+        {/* iPhone 的日期選擇器不好清空，另外給一個清除鈕 */}
+        {onClear && (
+          <button type="button" className="mb-1 text-xs text-rose-ink dark:text-rose-300" onClick={onClear}>
+            清除
+          </button>
+        )}
+      </div>
+      <label className="block">{children}</label>
+    </div>
   )
 }
 
@@ -48,11 +56,16 @@ export default function ProductForm({ productId }: { productId?: string }) {
   const fileRef = useRef<HTMLInputElement>(null)
   const isNew = !productId
 
+  // 直接開編輯頁時產品清單可能還沒載入：等載入後再把表單換成這個產品
+  useEffect(() => {
+    if (existing && p.id !== existing.id) setP({ ...blank(), ...existing })
+  }, [existing, p.id])
+
   if (productId && !existing) {
     return (
       <>
         <PageHeader title="編輯產品" left={<button onClick={() => go('/products')}>‹ 返回</button>} />
-        <p className="p-6 text-center text-stone-400">找不到這個產品</p>
+        <p className="p-6 text-center text-stone-400">{s.loaded ? '找不到這個產品' : '載入中…'}</p>
       </>
     )
   }
@@ -76,7 +89,8 @@ export default function ProductForm({ productId }: { productId?: string }) {
     setP((x) => ({
       ...x,
       status: st,
-      opened_at: st === 'in_use' && !x.opened_at ? ymd() : x.opened_at,
+      // 改成囤貨 → 還沒開封，清掉開封日；改成使用中而沒有開封日 → 記今天
+      opened_at: st === 'stock' ? null : st === 'in_use' && !x.opened_at ? ymd() : x.opened_at,
       finished_at: st === 'finished' ? (x.finished_at ?? ymd()) : null,
       discarded: st === 'finished' ? x.discarded : undefined,
     }))
@@ -193,7 +207,7 @@ export default function ProductForm({ productId }: { productId?: string }) {
               placeholder="450"
             />
           </Field>
-          <Field label="購買日">
+          <Field label="購買日" onClear={p.purchased_at ? () => set('purchased_at', null) : undefined}>
             <input
               className="field"
               type="date"
@@ -201,7 +215,7 @@ export default function ProductForm({ productId }: { productId?: string }) {
               onChange={(e) => set('purchased_at', e.target.value || null)}
             />
           </Field>
-          <Field label="開封日">
+          <Field label="開封日" onClear={p.opened_at ? () => set('opened_at', null) : undefined}>
             <input
               className="field"
               type="date"
@@ -210,7 +224,7 @@ export default function ProductForm({ productId }: { productId?: string }) {
             />
           </Field>
           {p.status === 'finished' && (
-            <Field label="用完日">
+            <Field label="用完日" onClear={p.finished_at ? () => set('finished_at', null) : undefined}>
               <input
                 className="field"
                 type="date"
