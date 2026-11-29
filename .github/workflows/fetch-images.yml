@@ -1,0 +1,49 @@
+name: Fetch product images
+
+# 這份 workflow 在 main 和 data 分支各放一份（內容相同）：
+# - data 分支的那份：App 寫入 data/products.json 時，由 push 觸發
+# - main 分支的那份：提供 Actions 頁面的手動執行按鈕，以及每天定時補漏
+# 兩者都 checkout data 分支來處理。
+on:
+  push:
+    branches: [data]
+    paths: [data/products.json]
+  workflow_dispatch:
+  schedule:
+    - cron: '17 19 * * *' # 每天台灣時間 03:17
+
+permissions:
+  contents: write
+
+concurrency:
+  group: fetch-images
+  cancel-in-progress: false
+
+jobs:
+  fetch:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: data
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install pillow
+      - name: 抓圖
+        run: python scripts/fetch_images.py fetch "$RUNNER_TEMP/out"
+      - name: 寫回 data 分支（遇到 App 同時寫入就重新套用再送）
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          for i in 1 2 3 4 5; do
+            git fetch origin data
+            git reset --hard origin/data
+            python scripts/fetch_images.py apply "$RUNNER_TEMP/out"
+            git add data/products.json images/products
+            if git diff --cached --quiet; then echo "沒有變動"; exit 0; fi
+            git commit -m "chore: fetch product images [skip ci]"
+            if git push origin HEAD:data; then exit 0; fi
+            sleep $((i * 5))
+          done
+          exit 1

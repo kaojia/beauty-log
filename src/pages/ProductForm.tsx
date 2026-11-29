@@ -41,7 +41,7 @@ function Field({ label, children }: { label: string; children: ReactNode }) {
 export default function ProductForm({ productId }: { productId?: string }) {
   const s = useStore()
   const existing = productId ? s.products.find((p) => p.id === productId) : undefined
-  const [p, setP] = useState<Product>(() => existing ?? blank())
+  const [p, setP] = useState<Product>(() => ({ ...blank(), ...existing }))
   const [img, setImg] = useState<{ base64: string; ext: string; dataUrl: string } | null>(null)
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState('')
@@ -86,12 +86,28 @@ export default function ProductForm({ productId }: { productId?: string }) {
       setError('請輸入品名')
       return
     }
-    let next: Product = { ...p, name: p.name.trim(), brand: p.brand.trim(), size: p.size.trim() }
+    let next: Product = {
+      ...p,
+      name: p.name.trim(),
+      brand: p.brand.trim(),
+      size: p.size.trim(),
+      source_url: p.source_url.trim(),
+    }
+    // 有商品網址、沒有自己上傳照片 → 交給 GitHub Action 抓圖
+    const urlChanged = next.source_url !== (existing?.source_url ?? '')
+    if (!img && next.source_url) {
+      const st = next.image_status
+      if (!next.image || st === 'failed' || (urlChanged && (st === 'done' || st === 'pending'))) {
+        next = { ...next, image_status: 'pending' }
+        delete next.image_error
+      }
+    }
     if (img) {
       const path = `images/products/${p.id}.${img.ext}`
       savePreview(p.id, img.dataUrl)
       putImage(path, img.base64)
       next = { ...next, image: path, image_status: 'manual' }
+      delete next.image_error
     }
     upsertProduct(next, isNew)
     if (isNew) go(`/products/${p.id}`, true)
@@ -214,7 +230,7 @@ export default function ProductForm({ productId }: { productId?: string }) {
             />
           </Field>
         </div>
-        <Field label="商品網址（之後 Phase 2 會用來自動抓圖）">
+        <Field label="商品網址或圖片網址（沒上傳照片時會自動抓圖）">
           <input
             className="field"
             type="url"

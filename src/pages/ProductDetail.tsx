@@ -101,6 +101,19 @@ export default function ProductDetail({ productId }: { productId: string }) {
           </div>
         </div>
 
+        {p.image_status === 'pending' && (
+          <p className="card px-4 py-3 text-sm text-stone-500">⏳ 正在用商品網址抓圖，通常 1–2 分鐘後重新開啟 App 就會出現。</p>
+        )}
+        {p.image_status === 'failed' && (
+          <button
+            onClick={() => go(`/products/${p.id}/edit`)}
+            className="card w-full px-4 py-3 text-left text-sm text-amber-700 dark:text-amber-300"
+          >
+            ⚠️ 圖片抓取失敗，點此上傳照片或換一個網址
+            {p.image_error && <span className="block text-xs text-stone-400">原因：{p.image_error}</span>}
+          </button>
+        )}
+
         <div className="grid grid-cols-3 gap-2">
           {stats.map((x) => (
             <div key={x.label} className="card px-2 py-3 text-center">

@@ -55,7 +55,13 @@ export default function ProductsPage() {
                       {p.category}
                     </div>
                     <div className="truncate font-medium">{p.name}</div>
-                    {p.size && <div className="text-xs text-stone-400">{p.size}</div>}
+                    {(p.size || p.image_status === 'pending' || p.image_status === 'failed') && (
+                      <div className="text-xs text-stone-400">
+                        {p.size}
+                        {p.image_status === 'pending' && <span className="ml-1">⏳ 抓圖中</span>}
+                        {p.image_status === 'failed' && <span className="ml-1 text-amber-600 dark:text-amber-300">⚠️ 抓圖失敗</span>}
+                      </div>
+                    )}
                   </div>
                   <span className="pr-1 text-stone-300">›</span>
                 </button>
