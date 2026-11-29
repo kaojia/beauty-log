@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import { Empty, PageHeader, ProductImage, Stars } from '../components/ui'
 import { go } from '../lib/route'
 import { useStore } from '../lib/store'
@@ -7,6 +7,7 @@ import { CATEGORY_ICON, STATUS_LABEL, categoryRank, type Product, type ProductSt
 const TABS: ProductStatus[] = ['in_use', 'stock', 'finished']
 const TAB_KEY = 'bl:products-tab'
 const CAT_KEY = 'bl:products-cat'
+const LAST_KEY = 'bl:products-last' // 最後點開的產品，回來時捲到它附近
 // 收合的類別（記在這台裝置，三個狀態分頁共用）
 const COLLAPSE_KEY = 'bl:products-collapsed'
 function loadCollapsed(): string[] {
@@ -24,6 +25,26 @@ export default function ProductsPage() {
   const [q, setQ] = useState('')
   const [cat, setCat] = useState(() => sessionStorage.getItem(CAT_KEY) ?? '')
   const [collapsed, setCollapsedState] = useState<string[]>(loadCollapsed)
+  // 從產品頁／編輯頁回來時，捲回剛剛點的那個產品並閃一下
+  const [flash, setFlash] = useState<string | null>(null)
+  useEffect(() => {
+    const id = sessionStorage.getItem(LAST_KEY)
+    if (!id) return
+    // 換頁時路由會先捲到頂端，所以等這一輪結束再捲
+    const t = setTimeout(() => {
+      const el =
+        document.querySelector(`[data-pid="${id}"]`) ??
+        document.querySelector(`[data-cat="${s.products.find((p) => p.id === id)?.category ?? ''}"]`)
+      if (el) {
+        el.scrollIntoView({ block: 'center' })
+        setFlash(id)
+        setTimeout(() => setFlash(null), 1200)
+      }
+    }, 50)
+    return () => clearTimeout(t)
+    // 只在進到產品庫時跑一次
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [])
   const setCollapsed = (next: string[]) => {
     setCollapsedState(next)
     try {
@@ -129,7 +150,7 @@ export default function ProductsPage() {
           <Empty>{q ? '找不到符合的產品' : `還沒有${STATUS_LABEL[tab]}的產品`}</Empty>
         ) : (
           groups.map(([c, items]) => (
-            <section key={c} className="space-y-2">
+            <section key={c} data-cat={c} className="scroll-mt-28 space-y-2">
               <button
                 type="button"
                 disabled={!canCollapse}
@@ -157,7 +178,16 @@ export default function ProductsPage() {
               <ul className="space-y-2">
                 {items.map((p) => (
                   <li key={p.id}>
-                    <button onClick={() => go(`/products/${p.id}`)} className="card flex w-full items-center gap-3 p-2 text-left">
+                    <button
+                      data-pid={p.id}
+                      onClick={() => {
+                        sessionStorage.setItem(LAST_KEY, p.id)
+                        go(`/products/${p.id}`)
+                      }}
+                      className={`card flex w-full items-center gap-3 p-2 text-left transition-shadow duration-500 ${
+                        flash === p.id ? 'ring-2 ring-rose-400' : ''
+                      }`}
+                    >
                       <ProductImage product={p} className="h-16 w-16 shrink-0 rounded-xl" />
                       <div className="min-w-0 flex-1">
                         <div className="truncate text-xs text-stone-400">{p.brand}</div>
