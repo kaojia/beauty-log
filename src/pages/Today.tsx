@@ -5,6 +5,19 @@ import { go, useRoute } from '../lib/route'
 import { loadMonth, setLog, setRoutine, useStore } from '../lib/store'
 import { CATEGORY_ICON, SLOT_LABEL, categoryRank, type Product, type Slot } from '../lib/types'
 
+// 輪流用、支數多的類別預設收合，只顯示已勾選的；收合狀態記在這台裝置
+const COLLAPSE_KEY = 'bl:today-collapsed'
+const DEFAULT_COLLAPSED = ['唇彩', '腮紅']
+function loadCollapsed(): string[] {
+  try {
+    const v = JSON.parse(localStorage.getItem(COLLAPSE_KEY) ?? 'null')
+    if (Array.isArray(v)) return v
+  } catch {
+    /* ignore */
+  }
+  return DEFAULT_COLLAPSED
+}
+
 export default function TodayPage() {
   const s = useStore()
   const route = useRoute()
@@ -12,6 +25,16 @@ export default function TodayPage() {
   const date = route.query.get('date') || today
   const [slot, setSlot] = useState<Slot>(() => (route.query.get('slot') as Slot) || defaultSlot())
   const [toast, setToast] = useState('')
+  const [collapsed, setCollapsed] = useState<string[]>(loadCollapsed)
+  const setCollapse = (c: string, on: boolean) => {
+    const next = on ? [...new Set([...collapsed, c])] : collapsed.filter((x) => x !== c)
+    setCollapsed(next)
+    try {
+      localStorage.setItem(COLLAPSE_KEY, JSON.stringify(next))
+    } catch {
+      /* 存不了就只在這次有效 */
+    }
+  }
 
   useEffect(() => {
     void loadMonth(monthOf(date))
@@ -133,7 +156,10 @@ export default function TodayPage() {
                 return (
                   <button
                     key={c}
-                    onClick={() => document.getElementById(`cat-${c}`)?.scrollIntoView({ behavior: 'smooth', block: 'start' })}
+                    onClick={() => {
+                      if (collapsed.includes(c)) setCollapse(c, false)
+                      setTimeout(() => document.getElementById(`cat-${c}`)?.scrollIntoView({ behavior: 'smooth', block: 'start' }), 0)
+                    }}
                     className={`shrink-0 rounded-full px-3 py-1 text-xs font-medium ${
                       done
                         ? 'bg-rose-ink text-white'
@@ -146,19 +172,31 @@ export default function TodayPage() {
                 )
               })}
             </div>
-            {groups.map(([c, list]) => (
+            {groups.map(([c, list]) => {
+              const picked = list.filter((p) => checked.includes(p.id))
+              const isCollapsed = collapsed.includes(c)
+              const shown = isCollapsed ? picked : list
+              return (
               <section key={c} id={`cat-${c}`} className="scroll-mt-28 space-y-2">
-                <h2 className="flex items-center gap-1.5 text-sm font-bold text-stone-500 dark:text-stone-400">
+                <button
+                  type="button"
+                  onClick={() => setCollapse(c, !isCollapsed)}
+                  className="flex w-full items-center gap-1.5 text-left text-sm font-bold text-stone-500 dark:text-stone-400"
+                >
                   <span>{CATEGORY_ICON[c] ?? '📦'}</span>
                   {c}
-                  {list.filter((p) => checked.includes(p.id)).length > 0 && (
-                    <span className="text-xs font-normal text-rose-ink dark:text-rose-300">
-                      ✓ {list.filter((p) => checked.includes(p.id)).map((p) => p.brand).join('、')}
+                  {picked.length > 0 && (
+                    <span className="min-w-0 truncate text-xs font-normal text-rose-ink dark:text-rose-300">
+                      ✓ {picked.map((p) => p.brand).join('、')}
                     </span>
                   )}
-                </h2>
+                  <span className="ml-auto shrink-0 text-xs font-normal text-stone-400">
+                    {isCollapsed ? `展開 ${list.length} 個 ▾` : '收合 ▴'}
+                  </span>
+                </button>
+                {shown.length > 0 && (
                 <div className="grid grid-cols-3 gap-3">
-                  {list.map((p) => {
+                  {shown.map((p) => {
                     const on = checked.includes(p.id)
                     return (
                       <button
@@ -183,8 +221,10 @@ export default function TodayPage() {
                     )
                   })}
                 </div>
+                )}
               </section>
-            ))}
+              )
+            })}
           </>
         )}
       </div>

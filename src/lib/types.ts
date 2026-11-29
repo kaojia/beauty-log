@@ -71,3 +71,5 @@ export const STATUS_LABEL: Record<ProductStatus, string> = {
 }
 
 export const SLOT_LABEL: Record<Slot, string> = { AM: '早上', PM: '晚上' }
+
+export const RATING_LABEL: Record<Rating, string> = { repurchase: '會回購', ok: '普通', never_again: '不再買' }

@@ -1,15 +1,16 @@
 import { useEffect, useMemo, useState } from 'react'
-import { PageHeader, ProductImage, Stars } from '../components/ui'
+import { PageHeader, ProductImage, Sheet, Stars } from '../components/ui'
 import { daysBetween, paoExpiry, ymd } from '../lib/date'
 import { go } from '../lib/route'
 import { deleteProduct, loadAllMonths, upsertProduct, useStore } from '../lib/store'
-import { STATUS_LABEL, type Product } from '../lib/types'
+import { RATING_LABEL, STATUS_LABEL, type Product, type Rating } from '../lib/types'
 
 export default function ProductDetail({ productId }: { productId: string }) {
   const s = useStore()
   const p = s.products.find((x) => x.id === productId)
   const [loadingLogs, setLoadingLogs] = useState(true)
   const [confirmDelete, setConfirmDelete] = useState(false)
+  const [finishing, setFinishing] = useState(false)
 
   useEffect(() => {
     let alive = true
@@ -69,6 +70,7 @@ export default function ProductDetail({ productId }: { productId: string }) {
     ['購買日', p.purchased_at],
     ['開封日', p.opened_at],
     ['用完日', p.finished_at],
+    ['評價', p.rating ? RATING_LABEL[p.rating] + (p.reaction ? '・用了不舒服' : '') : p.reaction ? '用了不舒服' : null],
     ['PAO', p.pao_months ? `${p.pao_months} 個月${expiry ? `（到 ${expiry}）` : ''}` : null],
     ['最後使用', usage.last],
     ['備註', p.notes],
@@ -147,6 +149,20 @@ export default function ProductDetail({ productId }: { productId: string }) {
           )}
         </dl>
 
+        {p.status === 'in_use' && (
+          <button className="btn btn-primary w-full py-3" onClick={() => setFinishing(true)}>
+            🫙 我用完了
+          </button>
+        )}
+        {p.status === 'stock' && (
+          <button
+            className="btn btn-primary w-full py-3"
+            onClick={() => upsertProduct({ ...p, status: 'in_use', opened_at: p.opened_at ?? today }, false)}
+          >
+            ✂️ 開封使用（開封日記為今天）
+          </button>
+        )}
+
         <Reviews product={p} />
 
         {confirmDelete ? (
@@ -173,7 +189,97 @@ export default function ProductDetail({ productId }: { productId: string }) {
           </button>
         )}
       </div>
+      <FinishSheet product={p} open={finishing} onClose={() => setFinishing(false)} />
     </>
+  )
+}
+
+/** 空瓶流程：記用完日與評價 → 同類別有囤貨就問要不要開封下一瓶 */
+function FinishSheet({ product, open, onClose }: { product: Product; open: boolean; onClose: () => void }) {
+  const s = useStore()
+  const [date, setDate] = useState(ymd())
+  const [rating, setRating] = useState<Rating | null>(product.rating)
+  const [reaction, setReaction] = useState(product.reaction)
+  const [step, setStep] = useState<'form' | 'next'>('form')
+
+  useEffect(() => {
+    if (open) {
+      setDate(ymd())
+      setRating(product.rating)
+      setReaction(product.reaction)
+      setStep('form')
+    }
+    // 只在打開時重設
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [open])
+
+  const stock = s.products
+    .filter((x) => x.status === 'stock' && x.category === product.category)
+    // 同品牌同品名的排前面（通常就是同一款的下一瓶）
+    .sort((a, b) => Number(b.brand === product.brand) - Number(a.brand === product.brand))
+
+  const confirm = () => {
+    upsertProduct({ ...product, status: 'finished', finished_at: date, rating, reaction }, false)
+    if (stock.length) setStep('next')
+    else onClose()
+  }
+
+  const openNext = (x: Product) => {
+    upsertProduct({ ...x, status: 'in_use', opened_at: ymd() }, false)
+    onClose()
+    go(`/products/${x.id}`)
+  }
+
+  const days = product.opened_at ? daysBetween(product.opened_at, date) : null
+
+  return (
+    <Sheet open={open} onClose={onClose} title={step === 'form' ? '恭喜空瓶 🎉' : `要開封下一個${product.category}嗎？`}>
+      {step === 'form' ? (
+        <div className="space-y-4">
+          <p className="text-sm text-stone-500">
+            {product.brand} {product.name}
+            {days !== null && days >= 0 && <>，用了 {days} 天</>}
+          </p>
+          <label className="block text-sm">
+            <span className="mb-1 block text-stone-400">用完日</span>
+            <input type="date" className="field" value={date} max={ymd()} onChange={(e) => e.target.value && setDate(e.target.value)} />
+          </label>
+          <div className="text-sm">
+            <span className="mb-1 block text-stone-400">會再買嗎？（可略過）</span>
+            <div className="seg">
+              {(['repurchase', 'ok', 'never_again'] as Rating[]).map((r) => (
+                <button key={r} type="button" aria-pressed={rating === r} onClick={() => setRating(rating === r ? null : r)}>
+                  {RATING_LABEL[r]}
+                </button>
+              ))}
+            </div>
+          </div>
+          <label className="flex items-center gap-2 text-sm">
+            <input type="checkbox" className="h-5 w-5 accent-rose-500" checked={reaction} onChange={(e) => setReaction(e.target.checked)} />
+            用了不舒服（之後新增或查詢時會提醒）
+          </label>
+          <button className="btn btn-primary w-full py-3" onClick={confirm}>
+            確定空瓶
+          </button>
+        </div>
+      ) : (
+        <div className="space-y-2">
+          {stock.map((x) => (
+            <button key={x.id} onClick={() => openNext(x)} className="card flex w-full items-center gap-3 p-2 text-left">
+              <ProductImage product={x} className="h-14 w-14 shrink-0 rounded-xl" />
+              <div className="min-w-0 flex-1">
+                <div className="truncate text-xs text-stone-400">{x.brand}</div>
+                <div className="line-clamp-2 text-sm font-medium">{x.name}</div>
+              </div>
+              <span className="shrink-0 text-sm font-bold text-rose-ink dark:text-rose-300">開封</span>
+            </button>
+          ))}
+          <button className="btn btn-ghost w-full" onClick={onClose}>
+            先不用
+          </button>
+        </div>
+      )}
+    </Sheet>
   )
 }
 
