@@ -162,9 +162,9 @@
   {
     "size": "",
     "price": null,
-    "source_url": "https://www.kao.com/sg/products/biore/bio_aquarich_essence_00/",
+    "source_url": "https://cosmebear.tw/products/biore-uv-aqua-rich-%E5%91%BC%E5%90%B8%E6%84%9F%E6%B0%B4%E6%84%9F%E9%98%B2%E6%9B%AC%E4%B9%B3-70g?variant=48285204087039",
     "image": "images/products/p_20261129_s009.webp",
-    "image_status": "done",
+    "image_status": "pending",
     "status": "in_use",
     "purchased_at": null,
     "opened_at": "2026-10-01",
@@ -176,7 +176,7 @@
     "notes": "",
     "id": "p_20261129_s009",
     "brand": "Bioré",
-    "name": "AQUA Rich 防曬",
+    "name": "AQUA Rich 呼吸感水感防曬乳 70g",
     "category": "防曬"
   },
   {
