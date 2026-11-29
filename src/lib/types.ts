@@ -23,6 +23,14 @@ export interface Product {
   reaction: boolean
   notes: string
   image_error?: string
+  /** 使用心得，新的在前 */
+  reviews?: Review[]
+}
+
+export interface Review {
+  id: string
+  date: string
+  text: string
 }
 
 export interface Routine {

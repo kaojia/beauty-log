@@ -2,8 +2,8 @@ import { useEffect, useMemo, useState } from 'react'
 import { PageHeader, ProductImage } from '../components/ui'
 import { daysBetween, paoExpiry, ymd } from '../lib/date'
 import { go } from '../lib/route'
-import { deleteProduct, loadAllMonths, useStore } from '../lib/store'
-import { STATUS_LABEL } from '../lib/types'
+import { deleteProduct, loadAllMonths, upsertProduct, useStore } from '../lib/store'
+import { STATUS_LABEL, type Product } from '../lib/types'
 
 export default function ProductDetail({ productId }: { productId: string }) {
   const s = useStore()
@@ -144,6 +144,8 @@ export default function ProductDetail({ productId }: { productId: string }) {
           )}
         </dl>
 
+        <Reviews product={p} />
+
         {confirmDelete ? (
           <div className="card space-y-3 p-4 text-center">
             <p className="text-sm">確定要刪除「{p.name}」？打卡紀錄會保留，但月曆上會顯示為已刪除的產品。</p>
@@ -169,5 +171,65 @@ export default function ProductDetail({ productId }: { productId: string }) {
         )}
       </div>
     </>
+  )
+}
+
+/** 使用心得：可以隨時新增一則，依日期由新到舊排列 */
+function Reviews({ product }: { product: Product }) {
+  const [text, setText] = useState('')
+  const [deleting, setDeleting] = useState<string | null>(null)
+  const reviews = [...(product.reviews ?? [])].sort((a, b) => b.date.localeCompare(a.date) || b.id.localeCompare(a.id))
+
+  const add = () => {
+    const t = text.trim()
+    if (!t) return
+    const r = { id: Date.now().toString(36), date: ymd(), text: t }
+    upsertProduct({ ...product, reviews: [...(product.reviews ?? []), r] }, false)
+    setText('')
+  }
+
+  const remove = (id: string) => {
+    upsertProduct({ ...product, reviews: (product.reviews ?? []).filter((r) => r.id !== id) }, false)
+    setDeleting(null)
+  }
+
+  return (
+    <section className="card space-y-3 p-4">
+      <h3 className="font-bold">使用心得</h3>
+      <textarea
+        className="field min-h-24 text-sm"
+        placeholder="質地、妝效、膚況變化、會不會回購…"
+        value={text}
+        onChange={(e) => setText(e.target.value)}
+      />
+      <button className="btn btn-primary w-full" onClick={add} disabled={!text.trim()}>
+        新增心得
+      </button>
+      {reviews.length > 0 && (
+        <ul className="divide-y divide-stone-100 dark:divide-white/10">
+          {reviews.map((r) => (
+            <li key={r.id} className="py-3">
+              <div className="mb-1 flex items-center justify-between text-xs text-stone-400">
+                <span>
+                  {r.date}
+                  {product.opened_at && r.date >= product.opened_at && `・開封第 ${daysBetween(product.opened_at, r.date) + 1} 天`}
+                </span>
+                {deleting === r.id ? (
+                  <span className="flex gap-3">
+                    <button onClick={() => setDeleting(null)}>取消</button>
+                    <button className="font-semibold text-red-500" onClick={() => remove(r.id)}>
+                      確定刪除
+                    </button>
+                  </span>
+                ) : (
+                  <button onClick={() => setDeleting(r.id)}>刪除</button>
+                )}
+              </div>
+              <p className="whitespace-pre-wrap break-words text-sm leading-relaxed">{r.text}</p>
+            </li>
+          ))}
+        </ul>
+      )}
+    </section>
   )
 }
