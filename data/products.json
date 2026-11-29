@@ -145,7 +145,7 @@
     "price": null,
     "source_url": "https://global.oliveyoung.com/product/detail?prdtNo=GA260238183",
     "image": "images/products/p_20261129_s008-2630a0db.webp",
-    "image_status": "pending",
+    "image_status": "failed",
     "status": "in_use",
     "purchased_at": null,
     "opened_at": "2026-11-15",
@@ -159,7 +159,8 @@
     "brand": "Fwee",
     "name": "Spa Glowing UV 素顏霜（藍）",
     "category": "底妝",
-    "image_url": "https://cdn-image.oliveyoung.com/prdtImg/1508/335ef384-e942-4436-b17e-ca29ba1e0a57.jpg"
+    "image_url": "https://cdn-image.oliveyoung.com/prdtImg/1508/335ef384-e942-4436-b17e-ca29ba1e0a57.jpg",
+    "image_error": "頁面上找不到 og:image / twitter:image / JSON-LD 圖片"
   },
   {
     "size": "",
