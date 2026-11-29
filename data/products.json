@@ -184,7 +184,7 @@
     "price": null,
     "source_url": "https://www.tw.coupang.com/products/590454613573637?itemId=564336212754433&vendorItemId=564336208609280",
     "image": "images/products/p_20261129_s010.webp",
-    "image_status": "failed",
+    "image_status": "pending",
     "status": "in_use",
     "purchased_at": null,
     "opened_at": "2026-09-06",
@@ -196,16 +196,16 @@
     "notes": "",
     "id": "p_20261129_s010",
     "brand": "Kiss Me",
-    "name": "mommy 防曬",
+    "name": "Mommy 親子防水防曬乳 SPF50+",
     "category": "防曬",
-    "image_error": "HTTP 403"
+    "image_url": "https://thumbnail.coupangcdn.com/thumbnails/remote/640x640ex/image/retail/images/632798398486799-a13d65b8-fae0-4a52-8d45-79ac6cb9ad22.jpg"
   },
   {
     "size": "",
     "price": null,
     "source_url": "https://www.momoshop.com.tw/TP/TP0010040/goodsDetail/TP00100400005501",
     "image": "images/products/p_20261129_s011.webp",
-    "image_status": "failed",
+    "image_status": "pending",
     "status": "in_use",
     "purchased_at": null,
     "opened_at": "2026-11-29",
@@ -217,8 +217,8 @@
     "notes": "",
     "id": "p_20261129_s011",
     "brand": "Espoir",
-    "name": "Silk Skin Layer Cushion（含補充蕊）",
+    "name": "BB Derma Cover 淡斑膏 SPF50+ 40g",
     "category": "底妝",
-    "image_error": "HTTP 403"
+    "image_url": "https://i6.momoshop.com.tw/1788286424/goodsimg/TP001/0040/0005/501/TP00100400005501_L.webp"
   }
 ]
