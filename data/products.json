@@ -1955,5 +1955,25 @@
     "rating": null,
     "reaction": false,
     "notes": "購買日只記到月份"
+  },
+  {
+    "id": "p_20261130_s099",
+    "brand": "NARS",
+    "name": "裸光蜜粉餅（大白餅）Light Reflecting Setting Powder Pressed",
+    "category": "底妝",
+    "size": "10g",
+    "price": null,
+    "source_url": "https://www.momoshop.com.tw/search/searchShop.jsp?keyword=NARS%20%E8%A3%B8%E5%85%89%E8%9C%9C%E7%B2%89%E9%A4%85%2010g",
+    "image": "images/products/p_20261130_s099-35d47405.webp",
+    "image_status": "done",
+    "status": "in_use",
+    "purchased_at": null,
+    "opened_at": null,
+    "finished_at": null,
+    "pao_months": 12,
+    "barcode": "",
+    "rating": null,
+    "reaction": false,
+    "notes": ""
   }
 ]
