@@ -31,7 +31,7 @@ function blank(): Product {
 
 function Field({ label, children }: { label: string; children: ReactNode }) {
   return (
-    <label className="block">
+    <label className="block min-w-0">
       <span className="label">{label}</span>
       {children}
     </label>

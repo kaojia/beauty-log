@@ -34,6 +34,17 @@
   .field {
     @apply w-full rounded-xl border border-stone-200 bg-white px-3 py-2.5 text-base outline-none focus:border-rose-ink focus:ring-2 focus:ring-rose-ink/20 dark:border-white/15 dark:bg-white/5;
   }
+  /* iOS Safari 的日期欄位有固定的最小寬度，放在兩欄格線裡會撐出畫面 */
+  input.field[type='date'] {
+    -webkit-appearance: none;
+    appearance: none;
+    min-width: 0;
+    display: block;
+    min-height: 2.875rem;
+  }
+  input.field[type='date']::-webkit-date-and-time-value {
+    text-align: left;
+  }
   .label {
     @apply mb-1 block text-sm font-medium text-stone-500 dark:text-stone-400;
   }
