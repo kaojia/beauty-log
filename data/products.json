@@ -1631,5 +1631,25 @@
     "rating": null,
     "reaction": false,
     "notes": "開封日只記到月份"
+  },
+  {
+    "id": "p_20261130_s083",
+    "brand": "peripera",
+    "name": "Pure Blushed Sunshine Cheek 029 Dusty Mauve",
+    "category": "腮紅",
+    "size": "4.2g",
+    "price": null,
+    "source_url": "https://global.oliveyoung.com/product/detail?prdtNo=GA230920260",
+    "image": "images/products/p_20261130_s083-56969702.webp",
+    "image_status": "done",
+    "status": "stock",
+    "purchased_at": null,
+    "opened_at": null,
+    "finished_at": null,
+    "pao_months": 12,
+    "barcode": "",
+    "rating": null,
+    "reaction": false,
+    "notes": ""
   }
 ]
