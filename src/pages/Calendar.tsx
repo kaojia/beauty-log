@@ -3,10 +3,11 @@ import { PageHeader, ProductImage, Sheet } from '../components/ui'
 import { addMonths, monthOf, prettyDate, ymd } from '../lib/date'
 import { go } from '../lib/route'
 import { loadMonth, useStore } from '../lib/store'
-import { SLOT_LABEL, type DayLog, type Product, type Slot } from '../lib/types'
+import { CATEGORY_ICON, SLOT_LABEL, categoryRank, type DayLog, type Product, type Slot } from '../lib/types'
 
 const WEEK = ['日', '一', '二', '三', '四', '五', '六']
 const MAX_THUMBS = 4
+const CAT_KEY = 'bl:calendar-cat'
 
 function idsOf(day: DayLog | undefined): string[] {
   if (!day) return []
@@ -18,6 +19,7 @@ export default function CalendarPage() {
   const today = ymd()
   const [month, setMonth] = useState(monthOf(today))
   const [selected, setSelected] = useState<string | null>(null)
+  const [cat, setCat] = useState(() => sessionStorage.getItem(CAT_KEY) ?? '')
   const [filter, setFilter] = useState('')
 
   useEffect(() => {
@@ -26,6 +28,12 @@ export default function CalendarPage() {
 
   const byId = useMemo(() => new Map(s.products.map((p) => [p.id, p])), [s.products])
   const log = s.logs[month] ?? {}
+
+  // 某天用過的產品，依類別順序排列；有選類別時只留該類別
+  const productsOn = (date: string): string[] =>
+    idsOf(log[date])
+      .filter((id) => !cat || byId.get(id)?.category === cat)
+      .sort((a, b) => categoryRank(byId.get(a)?.category ?? '') - categoryRank(byId.get(b)?.category ?? ''))
 
   const cells = useMemo(() => {
     const [y, m] = month.split('-').map(Number)
@@ -37,18 +45,33 @@ export default function CalendarPage() {
     return out
   }, [month])
 
-  const filterCount = filter ? Object.values(log).filter((d) => idsOf(d).includes(filter)).length : 0
-  const [y, m] = month.split('-').map(Number)
-
-  // 篩選選單：所有產品，使用中的排前面
-  const options = useMemo(
-    () =>
-      [...s.products].sort((a, b) => {
-        const rank = (p: Product) => (p.status === 'in_use' ? 0 : p.status === 'stock' ? 1 : 2)
-        return rank(a) - rank(b) || a.name.localeCompare(b.name, 'zh-Hant')
-      }),
+  // 類別選項：產品庫裡有的類別
+  const categories = useMemo(
+    () => Array.from(new Set(s.products.map((p) => p.category))).sort((a, b) => categoryRank(a) - categoryRank(b)),
     [s.products],
   )
+
+  // 產品篩選選單：只列目前類別的產品，使用中的排前面
+  const options = useMemo(
+    () =>
+      s.products
+        .filter((p) => !cat || p.category === cat)
+        .sort((a, b) => {
+          const rank = (p: Product) => (p.status === 'in_use' ? 0 : p.status === 'stock' ? 1 : 2)
+          return rank(a) - rank(b) || a.name.localeCompare(b.name, 'zh-Hant')
+        }),
+    [s.products, cat],
+  )
+
+  const pickCat = (c: string) => {
+    setCat(c)
+    setFilter('')
+    sessionStorage.setItem(CAT_KEY, c)
+  }
+
+  const filterCount = filter ? Object.values(log).filter((d) => idsOf(d).includes(filter)).length : 0
+  const catDays = cat ? Object.keys(log).filter((d) => productsOn(d).length > 0).length : 0
+  const [y, m] = month.split('-').map(Number)
 
   return (
     <>
@@ -66,17 +89,34 @@ export default function CalendarPage() {
           </button>
         </div>
 
+        {/* 類別篩選：選了類別，每天只顯示該類別用的那一樣產品 */}
+        <div className="-mx-4 flex gap-2 overflow-x-auto px-4 pb-1 [scrollbar-width:none]">
+          {['', ...categories].map((c) => (
+            <button
+              key={c || 'all'}
+              onClick={() => pickCat(c)}
+              className={`shrink-0 rounded-full px-3 py-1.5 text-sm font-medium transition ${
+                cat === c
+                  ? 'bg-rose-ink text-white'
+                  : 'bg-white text-stone-600 ring-1 ring-stone-200 dark:bg-white/5 dark:text-stone-300 dark:ring-white/10'
+              }`}
+            >
+              {c ? `${CATEGORY_ICON[c] ?? '📦'} ${c}` : '全部'}
+            </button>
+          ))}
+        </div>
+
         <select className="field py-2 text-sm" value={filter} onChange={(e) => setFilter(e.target.value)}>
-          <option value="">全部產品</option>
+          <option value="">{cat ? `所有${cat}` : '全部產品'}</option>
           {options.map((p) => (
             <option key={p.id} value={p.id}>
               {[p.brand, p.name].filter(Boolean).join(' ')}
             </option>
           ))}
         </select>
-        {filter && (
+        {(filter || cat) && (
           <p className="text-center text-sm text-stone-500">
-            本月用了 <b className="text-rose-ink dark:text-rose-300">{filterCount}</b> 天
+            本月{filter ? '用了' : `有用${cat}`} <b className="text-rose-ink dark:text-rose-300">{filter ? filterCount : catDays}</b> 天
           </p>
         )}
 
@@ -89,34 +129,37 @@ export default function CalendarPage() {
           <div className="grid grid-cols-7 gap-1">
             {cells.map((date, i) => {
               if (!date) return <div key={i} />
-              const ids = idsOf(log[date])
+              const ids = productsOn(date)
               const hit = filter ? ids.includes(filter) : false
               const dim = filter && !hit
-              // 超過 4 個：顯示 3 張縮圖 + 「+N」格
-              const shown = filter ? (hit ? [filter] : []) : ids.length > MAX_THUMBS ? ids.slice(0, MAX_THUMBS - 1) : ids
-              const more = filter ? 0 : ids.length - shown.length
               return (
                 <button
                   key={date}
                   onClick={() => setSelected(date)}
-                  className={`flex aspect-[3/4] flex-col rounded-lg p-0.5 text-left transition ${
+                  className={`relative flex aspect-[3/4] flex-col rounded-lg p-0.5 text-left transition ${
                     hit ? 'bg-rose-ink/15 ring-2 ring-rose-ink dark:ring-rose-300' : 'bg-stone-50 dark:bg-white/5'
                   } ${dim ? 'opacity-40' : ''} ${date === today ? 'outline outline-2 outline-stone-400' : ''}`}
                 >
                   <span className={`px-0.5 text-[11px] font-semibold ${date > today ? 'text-stone-300 dark:text-stone-600' : ''}`}>
                     {Number(date.slice(8))}
                   </span>
-                  {shown.length > 0 && (
-                    <div className="mt-auto grid grid-cols-2 gap-px">
-                      {shown.map((id) => (
-                        <ProductImage key={id} product={byId.get(id)} className="aspect-square w-full rounded-[3px]" />
-                      ))}
-                      {more > 0 && (
-                        <span className="flex aspect-square w-full items-center justify-center rounded-[3px] bg-stone-200 text-[10px] font-bold text-stone-600 dark:bg-white/15 dark:text-stone-200">
-                          +{more}
-                        </span>
-                      )}
-                    </div>
+                  {cat ? (
+                    // 單一類別：一天一樣，放大顯示
+                    ids.length > 0 && (
+                      <div className="relative mt-auto">
+                        <ProductImage
+                          product={byId.get(filter && hit ? filter : ids[0])}
+                          className="aspect-square w-full rounded-md"
+                        />
+                        {ids.length > 1 && (
+                          <span className="absolute -right-0.5 -top-1 rounded-full bg-stone-700 px-1 text-[9px] font-bold text-white">
+                            +{ids.length - 1}
+                          </span>
+                        )}
+                      </div>
+                    )
+                  ) : (
+                    <Thumbs ids={filter ? (hit ? [filter] : []) : ids} byId={byId} />
                   )}
                 </button>
               )
@@ -129,7 +172,9 @@ export default function CalendarPage() {
         {selected && (
           <div className="space-y-4">
             {(['AM', 'PM'] as Slot[]).map((slot) => {
-              const ids = log[selected]?.[slot] ?? []
+              const ids = [...(log[selected]?.[slot] ?? [])].sort(
+                (a, b) => categoryRank(byId.get(a)?.category ?? '') - categoryRank(byId.get(b)?.category ?? ''),
+              )
               return (
                 <section key={slot}>
                   <h3 className="mb-2 text-sm font-semibold text-stone-500">
@@ -141,13 +186,19 @@ export default function CalendarPage() {
                     <ul className="space-y-2">
                       {ids.map((id) => {
                         const p = byId.get(id)
+                        const on = !cat || p?.category === cat
                         return (
-                          <li key={id} className="flex items-center gap-3">
+                          <li key={id} className={`flex items-center gap-3 ${on ? '' : 'opacity-40'}`}>
                             <ProductImage product={p} className="h-11 w-11 shrink-0 rounded-lg" />
-                            <div className="min-w-0">
+                            <div className="min-w-0 flex-1">
                               <div className="truncate text-xs text-stone-400">{p?.brand}</div>
                               <div className="truncate text-sm font-medium">{p?.name ?? '（已刪除的產品）'}</div>
                             </div>
+                            {p && (
+                              <span className="shrink-0 rounded-full bg-stone-100 px-2 py-0.5 text-[11px] text-stone-500 dark:bg-white/10 dark:text-stone-300">
+                                {p.category}
+                              </span>
+                            )}
                           </li>
                         )
                       })}
@@ -168,5 +219,24 @@ export default function CalendarPage() {
         )}
       </Sheet>
     </>
+  )
+}
+
+/** 全部類別時：2×2 縮圖，超過 4 個顯示 3 張 + 「+N」 */
+function Thumbs({ ids, byId }: { ids: string[]; byId: Map<string, Product> }) {
+  if (!ids.length) return null
+  const shown = ids.length > MAX_THUMBS ? ids.slice(0, MAX_THUMBS - 1) : ids
+  const more = ids.length - shown.length
+  return (
+    <div className="mt-auto grid grid-cols-2 gap-px">
+      {shown.map((id) => (
+        <ProductImage key={id} product={byId.get(id)} className="aspect-square w-full rounded-[3px]" />
+      ))}
+      {more > 0 && (
+        <span className="flex aspect-square w-full items-center justify-center rounded-[3px] bg-stone-200 text-[10px] font-bold text-stone-600 dark:bg-white/15 dark:text-stone-200">
+          +{more}
+        </span>
+      )}
+    </div>
   )
 }

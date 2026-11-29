@@ -36,15 +36,22 @@ export interface Routine {
 export type DayLog = Partial<Record<Slot, string[]>>
 export type MonthLog = Record<string, DayLog>
 
+// 依使用順序排列；一個類別一天通常只用一樣，月曆可以依類別篩選
 export const CATEGORIES = [
-  '卸妝', '洗面乳', '化妝水', '精華', '乳液', '乳霜', '眼霜',
-  '防曬', '面膜', '底妝', '唇彩', '眼妝', '身體保養', '其他',
+  '卸妝', '洗面乳', '化妝水', '精華', '功效精華', '乳液', '乳霜', '眼霜',
+  '防曬', '妝前', '素顏霜', '底妝', '眉彩', '眼妝', '唇彩', '面膜', '身體保養', '其他',
 ] as const
 
 export const CATEGORY_ICON: Record<string, string> = {
-  卸妝: '🫧', 洗面乳: '🧼', 化妝水: '💧', 精華: '🧪', 乳液: '🥛', 乳霜: '🫙',
-  眼霜: '👁️', 防曬: '☀️', 面膜: '🎭', 底妝: '🪞', 唇彩: '💄', 眼妝: '✨',
-  身體保養: '🧴', 其他: '📦',
+  卸妝: '🫧', 洗面乳: '🧼', 化妝水: '💧', 精華: '🧪', 功效精華: '⚗️', 乳液: '🥛', 乳霜: '🫙',
+  眼霜: '👁️', 防曬: '☀️', 妝前: '🌸', 素顏霜: '🤍', 底妝: '🪞', 眉彩: '✏️', 眼妝: '✨',
+  唇彩: '💄', 面膜: '🎭', 身體保養: '🧴', 其他: '📦',
+}
+
+/** 類別排序用：照 CATEGORIES 的順序，自訂類別排在後面 */
+export function categoryRank(c: string): number {
+  const i = (CATEGORIES as readonly string[]).indexOf(c)
+  return i < 0 ? CATEGORIES.length : i
 }
 
 export const STATUS_LABEL: Record<ProductStatus, string> = {

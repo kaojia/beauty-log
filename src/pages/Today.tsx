@@ -3,7 +3,7 @@ import { Empty, PageHeader, ProductImage } from '../components/ui'
 import { addDays, defaultSlot, monthOf, prettyDate, ymd } from '../lib/date'
 import { go, useRoute } from '../lib/route'
 import { loadMonth, setLog, setRoutine, useStore } from '../lib/store'
-import { SLOT_LABEL, type Product, type Slot } from '../lib/types'
+import { SLOT_LABEL, categoryRank, type Product, type Slot } from '../lib/types'
 
 export default function TodayPage() {
   const s = useStore()
@@ -27,7 +27,8 @@ export default function TodayPage() {
     const extra = checked
       .map((id) => s.products.find((p) => p.id === id))
       .filter((p): p is Product => !!p && p.status !== 'in_use')
-    return [...inUse, ...extra]
+    // 依類別的使用順序排列（洗面乳 → 精華 → 乳霜 → 防曬 → 妝前…）
+    return [...inUse, ...extra].sort((a, b) => categoryRank(a.category) - categoryRank(b.category))
   }, [s.products, checked])
 
   const setDate = (d: string) => go(d === today ? `/today?slot=${slot}` : `/today?date=${d}&slot=${slot}`)
