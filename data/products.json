@@ -491,14 +491,14 @@
   },
   {
     "id": "p_20261129_s025",
-    "name": "妝前乳（粉紅）",
+    "name": "SPA 空氣感 UV 提亮妝前乳 01 霧光蜜桃",
     "brand": "Fwee",
     "category": "底妝",
     "size": "",
     "price": null,
-    "source_url": "",
+    "source_url": "https://fwee.com.tw/collections/%E5%A6%9D%E5%89%8D%E4%B9%B3/products/%E5%85%A8%E6%96%B02%E8%89%B2-spa%E7%A9%BA%E6%B0%A3%E6%84%9Fuv%E6%8F%90%E4%BA%AE%E5%A6%9D%E5%89%8D%E4%B9%B3",
     "image": null,
-    "image_status": null,
+    "image_status": "pending",
     "status": "stock",
     "purchased_at": null,
     "opened_at": null,
@@ -507,6 +507,7 @@
     "barcode": "",
     "rating": null,
     "reaction": false,
-    "notes": ""
+    "notes": "",
+    "image_url": "https://cdn.shopify.com/s/files/1/0721/0683/6164/files/08_3993b2d7-4ad2-4c64-98af-e485ca5ddee0.jpg"
   }
 ]
