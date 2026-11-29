@@ -58,7 +58,7 @@
     "id": "p_20261129_s003",
     "brand": "Canmake",
     "name": "保濕提亮妝前乳 Moist Prism Primer（黃色）",
-    "category": "底妝"
+    "category": "妝前"
   },
   {
     "size": "",
@@ -78,7 +78,7 @@
     "id": "p_20261129_s004",
     "brand": "Chacott",
     "name": "持久服貼妝前乳 560 Natural Pink",
-    "category": "底妝"
+    "category": "妝前"
   },
   {
     "size": "",
@@ -98,7 +98,7 @@
     "id": "p_20261129_s005",
     "brand": "肌膚之鑰",
     "name": "光采無瑕妝前凝霜",
-    "category": "底妝"
+    "category": "妝前"
   },
   {
     "size": "",
@@ -118,7 +118,7 @@
     "id": "p_20261129_s006",
     "brand": "心機美妝",
     "name": "星魅平衡持粧控粧前乳 NEO（紫色）",
-    "category": "底妝"
+    "category": "妝前"
   },
   {
     "size": "",
@@ -138,7 +138,7 @@
     "id": "p_20261129_s007",
     "brand": "Round Lab",
     "name": "潤色素顏霜",
-    "category": "底妝"
+    "category": "素顏霜"
   },
   {
     "size": "",
@@ -158,7 +158,7 @@
     "id": "p_20261129_s008",
     "brand": "Fwee",
     "name": "Spa Glowing UV 素顏霜（藍）",
-    "category": "底妝"
+    "category": "素顏霜"
   },
   {
     "size": "",
@@ -267,7 +267,7 @@
     "id": "p_20261129_s014",
     "name": "微針精華 Reedle Shot 100 50ml",
     "brand": "VT",
-    "category": "精華",
+    "category": "功效精華",
     "size": "",
     "price": null,
     "source_url": "https://tw.iherb.com/pr/vt-cosmetics-reedle-shot-100-1-69-fl-oz-50-ml/128671",
@@ -288,7 +288,7 @@
     "id": "p_20261129_s015",
     "name": "抗老化 0.1% A醇極效修護精露",
     "brand": "寶拉珍選",
-    "category": "精華",
+    "category": "功效精華",
     "size": "",
     "price": null,
     "source_url": "https://www.paulaschoice.com.tw/serum/resist-intensive-wrinkle-repair-retinol-serum/7710",
@@ -309,7 +309,7 @@
     "id": "p_20261129_s016",
     "name": "2% 水楊酸精華液 118ml",
     "brand": "寶拉珍選",
-    "category": "精華",
+    "category": "功效精華",
     "size": "",
     "price": null,
     "source_url": "https://www.momoshop.com.tw/product/6782217",
@@ -412,7 +412,7 @@
     "id": "p_20261129_s021",
     "name": "粉霧立體眉筆 06 慵懶灰棕 0.24g",
     "brand": "KATE",
-    "category": "眼妝",
+    "category": "眉彩",
     "size": "",
     "price": null,
     "source_url": "https://www.tw.coupang.com/products/742516445790245?itemId=742525996154935&vendorItemId=742525996122151",
@@ -433,7 +433,7 @@
     "id": "p_20261129_s022",
     "name": "Kill Brow 自動極細武士刀眉筆 06",
     "brand": "CLIO",
-    "category": "眼妝",
+    "category": "眉彩",
     "size": "",
     "price": null,
     "source_url": "https://www.dodoskin.com/products/mhark-clio-auto-hard-eye-brow-pencil-0-31g",
@@ -493,7 +493,7 @@
     "id": "p_20261129_s025",
     "name": "SPA 空氣感 UV 提亮妝前乳 01 霧光蜜桃",
     "brand": "Fwee",
-    "category": "底妝",
+    "category": "妝前",
     "size": "",
     "price": null,
     "source_url": "https://fwee.com.tw/collections/%E5%A6%9D%E5%89%8D%E4%B9%B3/products/%E5%85%A8%E6%96%B02%E8%89%B2-spa%E7%A9%BA%E6%B0%A3%E6%84%9Fuv%E6%8F%90%E4%BA%AE%E5%A6%9D%E5%89%8D%E4%B9%B3",
