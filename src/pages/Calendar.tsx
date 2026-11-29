@@ -1,8 +1,8 @@
 import { useEffect, useMemo, useState } from 'react'
-import { PageHeader, ProductImage, Sheet } from '../components/ui'
+import { PageHeader, ProductImage, Sheet, SwipeRow } from '../components/ui'
 import { addMonths, monthOf, prettyDate, ymd } from '../lib/date'
 import { go } from '../lib/route'
-import { loadMonth, useStore } from '../lib/store'
+import { loadMonth, setLog, useStore } from '../lib/store'
 import { CATEGORY_ICON, SLOT_LABEL, categoryRank, type DayLog, type Product, type Slot } from '../lib/types'
 
 const WEEK = ['日', '一', '二', '三', '四', '五', '六']
@@ -19,6 +19,7 @@ export default function CalendarPage() {
   const today = ymd()
   const [month, setMonth] = useState(monthOf(today))
   const [selected, setSelected] = useState<string | null>(null)
+  const [swiped, setSwiped] = useState<string | null>(null) // 左滑打開的那一列（slot:id）
   const [cat, setCat] = useState(() => sessionStorage.getItem(CAT_KEY) ?? '')
   const [filter, setFilter] = useState('')
 
@@ -168,9 +169,12 @@ export default function CalendarPage() {
         </div>
       </div>
 
-      <Sheet open={!!selected} onClose={() => setSelected(null)} title={selected ? prettyDate(selected) : ''}>
+      <Sheet open={!!selected} onClose={() => (setSelected(null), setSwiped(null))} title={selected ? prettyDate(selected) : ''}>
         {selected && (
           <div className="space-y-4">
+            {((log[selected]?.AM?.length ?? 0) + (log[selected]?.PM?.length ?? 0) > 0) && (
+              <p className="-mt-2 text-xs text-stone-400">往左滑可以把產品從這一天的紀錄移除</p>
+            )}
             {(['AM', 'PM'] as Slot[]).map((slot) => {
               const ids = [...(log[selected]?.[slot] ?? [])].sort(
                 (a, b) => categoryRank(byId.get(a)?.category ?? '') - categoryRank(byId.get(b)?.category ?? ''),
@@ -188,7 +192,16 @@ export default function CalendarPage() {
                         const p = byId.get(id)
                         const on = !cat || p?.category === cat
                         return (
-                          <li key={id} className={`flex items-center gap-3 ${on ? '' : 'opacity-40'}`}>
+                          <li key={id}>
+                            <SwipeRow
+                              open={swiped === `${slot}:${id}`}
+                              onOpenChange={(o) => setSwiped(o ? `${slot}:${id}` : null)}
+                              onDelete={() => {
+                                setLog(selected, slot, (log[selected]?.[slot] ?? []).filter((x) => x !== id))
+                                setSwiped(null)
+                              }}
+                            >
+                            <div className={`flex items-center gap-3 py-1 pr-1 ${on ? '' : 'opacity-40'}`}>
                             <ProductImage product={p} className="h-11 w-11 shrink-0 rounded-lg" />
                             <div className="min-w-0 flex-1">
                               <div className="truncate text-xs text-stone-400">{p?.brand}</div>
@@ -199,6 +212,8 @@ export default function CalendarPage() {
                                 {p.category}
                               </span>
                             )}
+                            </div>
+                            </SwipeRow>
                           </li>
                         )
                       })}

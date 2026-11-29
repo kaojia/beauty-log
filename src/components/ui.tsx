@@ -1,4 +1,4 @@
-import { useEffect, useState, type ReactNode } from 'react'
+import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { rawUrl } from '../lib/config'
 import { getPreview } from '../lib/image'
 import { go, useRoute } from '../lib/route'
@@ -181,6 +181,78 @@ export function Stars({ value, onChange, size = 'text-2xl' }: { value?: number; 
           </span>
         ),
       )}
+    </div>
+  )
+}
+
+const SWIPE_W = 76 // 左滑露出的按鈕寬度
+
+/** 左滑露出刪除按鈕的列；open / onOpenChange 由外層控制，同時只開一列 */
+export function SwipeRow({
+  children,
+  open,
+  onOpenChange,
+  onDelete,
+  label = '刪除',
+}: {
+  children: ReactNode
+  open: boolean
+  onOpenChange: (open: boolean) => void
+  onDelete: () => void
+  label?: string
+}) {
+  const start = useRef<{ x: number; y: number; base: number } | null>(null)
+  const axis = useRef<'x' | 'y' | null>(null)
+  const [drag, setDrag] = useState<number | null>(null)
+  const offset = drag ?? (open ? -SWIPE_W : 0)
+
+  const down = (e: React.PointerEvent) => {
+    start.current = { x: e.clientX, y: e.clientY, base: open ? -SWIPE_W : 0 }
+    axis.current = null
+  }
+  const move = (e: React.PointerEvent) => {
+    const s = start.current
+    if (!s) return
+    const dx = e.clientX - s.x
+    const dy = e.clientY - s.y
+    if (!axis.current) {
+      if (Math.abs(dx) < 6 && Math.abs(dy) < 6) return
+      axis.current = Math.abs(dx) > Math.abs(dy) ? 'x' : 'y' // 上下滑就交給捲動
+      if (axis.current === 'x') (e.currentTarget as HTMLElement).setPointerCapture(e.pointerId)
+    }
+    if (axis.current === 'x') setDrag(Math.max(-SWIPE_W * 1.3, Math.min(0, s.base + dx)))
+  }
+  const up = () => {
+    if (axis.current === 'x' && drag !== null) onOpenChange(drag < -SWIPE_W / 2)
+    else if (!axis.current && open) onOpenChange(false) // 開著時點一下就關回去
+    start.current = null
+    axis.current = null
+    setDrag(null)
+  }
+
+  return (
+    <div className="relative select-none overflow-hidden rounded-xl">
+      {offset < 0 && (
+      <button
+        type="button"
+        onClick={onDelete}
+        tabIndex={open ? 0 : -1}
+        style={{ width: SWIPE_W }}
+        className="absolute inset-y-0 right-0 flex items-center justify-center bg-red-500 text-sm font-semibold text-white"
+      >
+        {label}
+      </button>
+      )}
+      <div
+        onPointerDown={down}
+        onPointerMove={move}
+        onPointerUp={up}
+        onPointerCancel={up}
+        style={{ transform: `translateX(${offset}px)`, touchAction: 'pan-y' }}
+        className={`relative bg-white dark:bg-[#221b26] ${drag === null ? 'transition-transform duration-200' : ''}`}
+      >
+        {children}
+      </div>
     </div>
   )
 }
