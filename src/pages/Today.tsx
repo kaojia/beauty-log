@@ -3,7 +3,7 @@ import { Empty, PageHeader, ProductImage } from '../components/ui'
 import { addDays, defaultSlot, monthOf, prettyDate, ymd } from '../lib/date'
 import { go, useRoute } from '../lib/route'
 import { loadMonth, setLog, setRoutine, useStore } from '../lib/store'
-import { SLOT_LABEL, categoryRank, type Product, type Slot } from '../lib/types'
+import { CATEGORY_ICON, SLOT_LABEL, categoryRank, type Product, type Slot } from '../lib/types'
 
 export default function TodayPage() {
   const s = useStore()
@@ -30,6 +30,22 @@ export default function TodayPage() {
     // 依類別的使用順序排列（洗面乳 → 精華 → 乳霜 → 防曬 → 妝前…）
     return [...inUse, ...extra].sort((a, b) => categoryRank(a.category) - categoryRank(b.category))
   }, [s.products, checked])
+
+  // 依類別分組（類別內依品牌、品名排序）
+  const groups = useMemo(() => {
+    const out: [string, Product[]][] = []
+    for (const p of [...items].sort(
+      (a, b) =>
+        categoryRank(a.category) - categoryRank(b.category) ||
+        a.category.localeCompare(b.category, 'zh-Hant') ||
+        `${a.brand}${a.name}`.localeCompare(`${b.brand}${b.name}`, 'zh-Hant'),
+    )) {
+      const last = out[out.length - 1]
+      if (last && last[0] === p.category) last[1].push(p)
+      else out.push([p.category, [p]])
+    }
+    return out
+  }, [items])
 
   const setDate = (d: string) => go(d === today ? `/today?slot=${slot}` : `/today?date=${d}&slot=${slot}`)
 
@@ -109,32 +125,67 @@ export default function TodayPage() {
             </button>
           </Empty>
         ) : (
-          <div className="grid grid-cols-3 gap-3">
-            {items.map((p) => {
-              const on = checked.includes(p.id)
-              return (
-                <button
-                  key={p.id}
-                  onClick={() => toggle(p.id)}
-                  className={`card relative flex flex-col justify-start overflow-hidden text-left transition active:scale-[0.97] ${
-                    on ? 'ring-2 ring-rose-ink dark:ring-rose-300' : ''
-                  }`}
-                  aria-pressed={on}
-                >
-                  <ProductImage product={p} className={`aspect-square w-full ${on ? '' : 'opacity-60 grayscale-[30%]'}`} />
-                  {on && (
-                    <span className="absolute right-1.5 top-1.5 flex h-6 w-6 items-center justify-center rounded-full bg-rose-ink text-sm font-bold text-white shadow">
-                      ✓
+          <>
+            {/* 類別快速跳轉；已勾選的類別打勾 */}
+            <div style={{ top: 'calc(3.5rem + env(safe-area-inset-top))' }} className="sticky z-10 -mx-4 flex gap-2 overflow-x-auto bg-[#fdf8f9]/95 px-4 py-2 backdrop-blur [scrollbar-width:none] dark:bg-[#17121a]/95">
+              {groups.map(([c, list]) => {
+                const done = list.some((p) => checked.includes(p.id))
+                return (
+                  <button
+                    key={c}
+                    onClick={() => document.getElementById(`cat-${c}`)?.scrollIntoView({ behavior: 'smooth', block: 'start' })}
+                    className={`shrink-0 rounded-full px-3 py-1 text-xs font-medium ${
+                      done
+                        ? 'bg-rose-ink text-white'
+                        : 'bg-white text-stone-600 ring-1 ring-stone-200 dark:bg-white/5 dark:text-stone-300 dark:ring-white/10'
+                    }`}
+                  >
+                    {done ? '✓ ' : `${CATEGORY_ICON[c] ?? '📦'} `}
+                    {c}
+                  </button>
+                )
+              })}
+            </div>
+            {groups.map(([c, list]) => (
+              <section key={c} id={`cat-${c}`} className="scroll-mt-28 space-y-2">
+                <h2 className="flex items-center gap-1.5 text-sm font-bold text-stone-500 dark:text-stone-400">
+                  <span>{CATEGORY_ICON[c] ?? '📦'}</span>
+                  {c}
+                  {list.filter((p) => checked.includes(p.id)).length > 0 && (
+                    <span className="text-xs font-normal text-rose-ink dark:text-rose-300">
+                      ✓ {list.filter((p) => checked.includes(p.id)).map((p) => p.brand).join('、')}
                     </span>
                   )}
-                  <div className="px-2 py-1.5">
-                    <div className="truncate text-[11px] text-stone-400">{p.brand || p.category}</div>
-                    <div className="line-clamp-2 text-xs font-medium leading-snug">{p.name}</div>
-                  </div>
-                </button>
-              )
-            })}
-          </div>
+                </h2>
+                <div className="grid grid-cols-3 gap-3">
+                  {list.map((p) => {
+                    const on = checked.includes(p.id)
+                    return (
+                      <button
+                        key={p.id}
+                        onClick={() => toggle(p.id)}
+                        className={`card relative flex flex-col justify-start overflow-hidden text-left transition active:scale-[0.97] ${
+                          on ? 'ring-2 ring-rose-ink dark:ring-rose-300' : ''
+                        }`}
+                        aria-pressed={on}
+                      >
+                        <ProductImage product={p} className={`aspect-square w-full ${on ? '' : 'opacity-60 grayscale-[30%]'}`} />
+                        {on && (
+                          <span className="absolute right-1.5 top-1.5 flex h-6 w-6 items-center justify-center rounded-full bg-rose-ink text-sm font-bold text-white shadow">
+                            ✓
+                          </span>
+                        )}
+                        <div className="px-2 py-1.5">
+                          <div className="truncate text-[11px] text-stone-400">{p.brand || p.category}</div>
+                          <div className="line-clamp-2 text-xs font-medium leading-snug">{p.name}</div>
+                        </div>
+                      </button>
+                    )
+                  })}
+                </div>
+              </section>
+            ))}
+          </>
         )}
       </div>
 
