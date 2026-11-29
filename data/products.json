@@ -284,7 +284,8 @@
     "rating": null,
     "reaction": false,
     "notes": "",
-    "image_url": "https://cloudinary.images-iherb.com/image/upload/f_auto,q_auto:eco/images/vct/vct67836/l/65.jpg"
+    "image_url": "https://cloudinary.images-iherb.com/image/upload/f_auto,q_auto:eco/images/vct/vct67836/l/65.jpg",
+    "stars": 3
   },
   {
     "id": "p_20261129_s015",
