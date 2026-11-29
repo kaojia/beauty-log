@@ -1,8 +1,9 @@
-import { useMemo } from 'react'
+import { useEffect, useMemo } from 'react'
 import { PageHeader, ProductImage } from '../components/ui'
-import { daysBetween, paoExpiry, ymd } from '../lib/date'
+import { daysBetween, ymd } from '../lib/date'
 import { go } from '../lib/route'
-import { useStore } from '../lib/store'
+import { loadAllMonths, useStore } from '../lib/store'
+import { CategoryFreq, Heatmap, PaoTimeline, Rotation, TopUsed, flattenLogs } from './StatsCharts'
 import { CATEGORY_ICON, categoryRank, type Product } from '../lib/types'
 
 export default function StatsPage() {
@@ -19,18 +20,13 @@ export default function StatsPage() {
     { label: '本月空瓶', value: finished.filter((p) => !p.discarded && p.finished_at?.startsWith(thisMonth)).length },
   ]
 
-  const discardedThisYear = finished.filter((p) => p.discarded && p.finished_at?.startsWith(year)).length
+  // 圖表要看全部月份的打卡
+  useEffect(() => {
+    void loadAllMonths()
+  }, [])
+  const flat = useMemo(() => flattenLogs(s.logs), [s.logs])
 
-  // 開封後快到期（30 天內）或已過期的使用中產品
-  const expiring = useMemo(
-    () =>
-      s.products
-        .filter((p) => p.status === 'in_use' && p.opened_at && p.pao_months)
-        .map((p) => ({ p, left: daysBetween(today, paoExpiry(p.opened_at!, p.pao_months!)) }))
-        .filter((x) => x.left <= 30)
-        .sort((a, b) => a.left - b.left),
-    [s.products, today],
-  )
+  const discardedThisYear = finished.filter((p) => p.discarded && p.finished_at?.startsWith(year)).length
 
   // 各類別平均一瓶用幾天
   const avgDays = useMemo(() => {
@@ -73,29 +69,11 @@ export default function StatsPage() {
           <p className="-mt-2 text-center text-xs text-stone-400">{year} 另有 {discardedThisYear} 個過期丟掉</p>
         )}
 
-        <section className="space-y-2">
-          <h2 className="text-sm font-bold text-stone-500 dark:text-stone-400">⏰ 開封期限提醒</h2>
-          {expiring.length === 0 ? (
-            <p className="card px-4 py-3 text-sm text-stone-400">沒有 30 天內到期的產品 👍</p>
-          ) : (
-            <ul className="card divide-y divide-stone-100 dark:divide-white/10">
-              {expiring.map(({ p, left }) => (
-                <li key={p.id}>
-                  <button onClick={() => go(`/products/${p.id}`)} className="flex w-full items-center gap-3 px-3 py-2 text-left">
-                    <ProductImage product={p} className="h-11 w-11 shrink-0 rounded-lg" />
-                    <div className="min-w-0 flex-1">
-                      <div className="truncate text-xs text-stone-400">{p.brand}</div>
-                      <div className="truncate text-sm">{p.name}</div>
-                    </div>
-                    <span className={`shrink-0 text-sm font-bold ${left < 0 ? 'text-red-500' : 'text-amber-600 dark:text-amber-400'}`}>
-                      {left < 0 ? `過期 ${-left} 天` : `剩 ${left} 天`}
-                    </span>
-                  </button>
-                </li>
-              ))}
-            </ul>
-          )}
-        </section>
+        <Heatmap flat={flat} today={today} />
+        <PaoTimeline products={s.products} today={today} />
+        <Rotation flat={flat} today={today} products={s.products} />
+        <TopUsed flat={flat} today={today} products={s.products} />
+        <CategoryFreq flat={flat} today={today} products={s.products} />
 
         <section className="space-y-2">
           <h2 className="text-sm font-bold text-stone-500 dark:text-stone-400">📏 平均一瓶用多久</h2>
