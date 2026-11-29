@@ -7,12 +7,33 @@ import { CATEGORY_ICON, STATUS_LABEL, categoryRank, type Product, type ProductSt
 const TABS: ProductStatus[] = ['in_use', 'stock', 'finished']
 const TAB_KEY = 'bl:products-tab'
 const CAT_KEY = 'bl:products-cat'
+// 收合的類別（記在這台裝置，三個狀態分頁共用）
+const COLLAPSE_KEY = 'bl:products-collapsed'
+function loadCollapsed(): string[] {
+  try {
+    const v = JSON.parse(localStorage.getItem(COLLAPSE_KEY) ?? '[]')
+    return Array.isArray(v) ? v : []
+  } catch {
+    return []
+  }
+}
 
 export default function ProductsPage() {
   const s = useStore()
   const [tab, setTab] = useState<ProductStatus>(() => (sessionStorage.getItem(TAB_KEY) as ProductStatus) || 'in_use')
   const [q, setQ] = useState('')
   const [cat, setCat] = useState(() => sessionStorage.getItem(CAT_KEY) ?? '')
+  const [collapsed, setCollapsedState] = useState<string[]>(loadCollapsed)
+  const setCollapsed = (next: string[]) => {
+    setCollapsedState(next)
+    try {
+      localStorage.setItem(COLLAPSE_KEY, JSON.stringify(next))
+    } catch {
+      /* 存不了就只在這次有效 */
+    }
+  }
+  const toggleCollapse = (c: string) =>
+    setCollapsed(collapsed.includes(c) ? collapsed.filter((x) => x !== c) : [...collapsed, c])
 
   const pick = (t: ProductStatus) => {
     setTab(t)
@@ -55,6 +76,14 @@ export default function ProductsPage() {
     return out
   }, [inTab, activeCat, q])
 
+  // 搜尋中或只看單一類別時一律展開，避免找不到東西
+  const canCollapse = !q.trim() && !activeCat && groups.length > 1
+  const allCollapsed = canCollapse && groups.every(([c]) => collapsed.includes(c))
+  const toggleAll = () => {
+    const names = groups.map(([c]) => c)
+    setCollapsed(allCollapsed ? collapsed.filter((c) => !names.includes(c)) : [...new Set([...collapsed, ...names])])
+  }
+
   const count = (t: ProductStatus) => s.products.filter((p) => p.status === t).length
 
   return (
@@ -88,16 +117,43 @@ export default function ProductsPage() {
           </div>
         )}
 
+        {canCollapse && (
+          <div className="flex justify-end">
+            <button className="text-xs text-stone-400" onClick={toggleAll}>
+              {allCollapsed ? '全部展開 ▾' : '全部收合 ▴'}
+            </button>
+          </div>
+        )}
+
         {groups.length === 0 ? (
           <Empty>{q ? '找不到符合的產品' : `還沒有${STATUS_LABEL[tab]}的產品`}</Empty>
         ) : (
           groups.map(([c, items]) => (
             <section key={c} className="space-y-2">
-              <h2 className="flex items-center gap-1.5 pt-1 text-sm font-bold text-stone-500 dark:text-stone-400">
+              <button
+                type="button"
+                disabled={!canCollapse}
+                onClick={() => toggleCollapse(c)}
+                className="flex w-full items-center gap-1.5 pt-1 text-left text-sm font-bold text-stone-500 dark:text-stone-400"
+              >
                 <span>{CATEGORY_ICON[c] ?? '📦'}</span>
                 {c}
                 <span className="font-normal opacity-60">{items.length}</span>
-              </h2>
+                {canCollapse && (
+                  <span className="ml-auto text-xs font-normal text-stone-400">{collapsed.includes(c) ? '展開 ▾' : '收合 ▴'}</span>
+                )}
+              </button>
+              {canCollapse && collapsed.includes(c) ? (
+                // 收合時顯示一排小縮圖，點了就展開
+                <button type="button" onClick={() => toggleCollapse(c)} className="flex w-full gap-1.5 overflow-hidden">
+                  {items.slice(0, 7).map((p) => (
+                    <ProductImage key={p.id} product={p} className="h-10 w-10 shrink-0 rounded-lg" />
+                  ))}
+                  {items.length > 7 && (
+                    <span className="flex h-10 shrink-0 items-center px-1 text-xs text-stone-400">+{items.length - 7}</span>
+                  )}
+                </button>
+              ) : (
               <ul className="space-y-2">
                 {items.map((p) => (
                   <li key={p.id}>
@@ -118,6 +174,7 @@ export default function ProductsPage() {
                   </li>
                 ))}
               </ul>
+              )}
             </section>
           ))
         )}
