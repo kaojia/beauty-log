@@ -26,8 +26,7 @@ export default function TodayPage() {
   const [slot, setSlot] = useState<Slot>(() => (route.query.get('slot') as Slot) || defaultSlot())
   const [toast, setToast] = useState('')
   const [collapsed, setCollapsed] = useState<string[]>(loadCollapsed)
-  const setCollapse = (c: string, on: boolean) => {
-    const next = on ? [...new Set([...collapsed, c])] : collapsed.filter((x) => x !== c)
+  const saveCollapsed = (next: string[]) => {
     setCollapsed(next)
     try {
       localStorage.setItem(COLLAPSE_KEY, JSON.stringify(next))
@@ -35,6 +34,8 @@ export default function TodayPage() {
       /* 存不了就只在這次有效 */
     }
   }
+  const setCollapse = (c: string, on: boolean) =>
+    saveCollapsed(on ? [...new Set([...collapsed, c])] : collapsed.filter((x) => x !== c))
 
   useEffect(() => {
     void loadMonth(monthOf(date))
@@ -69,6 +70,8 @@ export default function TodayPage() {
     }
     return out
   }, [items])
+
+  const allCollapsed = groups.length > 0 && groups.every(([c]) => collapsed.includes(c))
 
   const setDate = (d: string) => go(d === today ? `/today?slot=${slot}` : `/today?date=${d}&slot=${slot}`)
 
@@ -172,6 +175,21 @@ export default function TodayPage() {
                 )
               })}
             </div>
+            {groups.length > 1 && (
+              <div className="flex justify-end">
+                <button
+                  className="text-xs text-stone-400"
+                  onClick={() => {
+                    const names = groups.map(([c]) => c)
+                    saveCollapsed(
+                      allCollapsed ? collapsed.filter((c) => !names.includes(c)) : [...new Set([...collapsed, ...names])],
+                    )
+                  }}
+                >
+                  {allCollapsed ? '全部展開 ▾' : '全部收合 ▴'}
+                </button>
+              </div>
+            )}
             {groups.map(([c, list]) => {
               const picked = list.filter((p) => checked.includes(p.id))
               const isCollapsed = collapsed.includes(c)
