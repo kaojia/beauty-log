@@ -13,6 +13,7 @@ source_url 可以是商品頁（依序找 og:image → twitter:image → JSON-LD
 也可以直接是圖片網址。商品頁擋爬蟲時（momo、酷澎、蝦皮常見），
 可以另外填 image_url（圖片本身的網址），會優先使用。
 """
+import hashlib
 import io
 import json
 import os
@@ -154,7 +155,8 @@ def fetch(out_dir):
                 time.sleep(DELAY)
                 _, ictype, img_bytes = http_get(img_url, accept='image/avif,image/webp,image/*,*/*;q=0.8')
             webp = to_webp(img_bytes)
-            name = f"{p['id']}.webp"
+            # 檔名帶內容雜湊：換圖時網址跟著變，手機和 CDN 的舊快取就不會擋住新圖
+            name = f"{p['id']}-{hashlib.sha1(webp).hexdigest()[:8]}.webp"
             with open(os.path.join(out_dir, name), 'wb') as f:
                 f.write(webp)
             results[p['id']] = {'source_url': url, 'ok': True, 'file': name}
@@ -185,6 +187,9 @@ def apply(out_dir):
             dest = f"{IMG_DIR}/{r['file']}"
             with open(os.path.join(out_dir, r['file']), 'rb') as src, open(dest, 'wb') as dst:
                 dst.write(src.read())
+            old = p.get('image')
+            if old and old != dest and old.startswith(f"{IMG_DIR}/{p['id']}") and os.path.exists(old):
+                os.remove(old)  # 舊圖不再使用
             p['image'] = dest
             p['image_status'] = 'done'
             p.pop('image_error', None)
