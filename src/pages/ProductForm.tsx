@@ -1,0 +1,237 @@
+import { useRef, useState, type ReactNode } from 'react'
+import { PageHeader, ProductImage } from '../components/ui'
+import { newProductId, ymd } from '../lib/date'
+import { compressImage, savePreview } from '../lib/image'
+import { back, go } from '../lib/route'
+import { putImage, upsertProduct, useStore } from '../lib/store'
+import { CATEGORIES, STATUS_LABEL, type Product, type ProductStatus } from '../lib/types'
+
+function blank(): Product {
+  return {
+    id: newProductId(),
+    name: '',
+    brand: '',
+    category: '乳霜',
+    size: '',
+    price: null,
+    source_url: '',
+    image: null,
+    image_status: null,
+    status: 'in_use',
+    purchased_at: null,
+    opened_at: ymd(),
+    finished_at: null,
+    pao_months: 12,
+    barcode: '',
+    rating: null,
+    reaction: false,
+    notes: '',
+  }
+}
+
+function Field({ label, children }: { label: string; children: ReactNode }) {
+  return (
+    <label className="block">
+      <span className="label">{label}</span>
+      {children}
+    </label>
+  )
+}
+
+export default function ProductForm({ productId }: { productId?: string }) {
+  const s = useStore()
+  const existing = productId ? s.products.find((p) => p.id === productId) : undefined
+  const [p, setP] = useState<Product>(() => existing ?? blank())
+  const [img, setImg] = useState<{ base64: string; ext: string; dataUrl: string } | null>(null)
+  const [busy, setBusy] = useState(false)
+  const [error, setError] = useState('')
+  const fileRef = useRef<HTMLInputElement>(null)
+  const isNew = !productId
+
+  if (productId && !existing) {
+    return (
+      <>
+        <PageHeader title="編輯產品" left={<button onClick={() => go('/products')}>‹ 返回</button>} />
+        <p className="p-6 text-center text-stone-400">找不到這個產品</p>
+      </>
+    )
+  }
+
+  const set = <K extends keyof Product>(k: K, v: Product[K]) => setP((x) => ({ ...x, [k]: v }))
+
+  const onFile = async (file: File | undefined) => {
+    if (!file) return
+    setBusy(true)
+    setError('')
+    try {
+      setImg(await compressImage(file))
+    } catch (e) {
+      setError(e instanceof Error ? e.message : '圖片處理失敗')
+    } finally {
+      setBusy(false)
+    }
+  }
+
+  const setStatus = (st: ProductStatus) => {
+    setP((x) => ({
+      ...x,
+      status: st,
+      opened_at: st === 'in_use' && !x.opened_at ? ymd() : x.opened_at,
+      finished_at: st === 'finished' ? (x.finished_at ?? ymd()) : null,
+    }))
+  }
+
+  const save = () => {
+    if (!p.name.trim()) {
+      setError('請輸入品名')
+      return
+    }
+    let next: Product = { ...p, name: p.name.trim(), brand: p.brand.trim(), size: p.size.trim() }
+    if (img) {
+      const path = `images/products/${p.id}.${img.ext}`
+      savePreview(p.id, img.dataUrl)
+      putImage(path, img.base64)
+      next = { ...next, image: path, image_status: 'manual' }
+    }
+    upsertProduct(next, isNew)
+    if (isNew) go(`/products/${p.id}`, true)
+    else back(`/products/${p.id}`)
+  }
+
+  const preview = img?.dataUrl
+
+  return (
+    <>
+      <PageHeader
+        title={isNew ? '新增產品' : '編輯產品'}
+        left={
+          <button className="text-sm text-stone-500" onClick={() => back('/products')}>
+            取消
+          </button>
+        }
+        right={
+          <button className="text-sm font-bold text-rose-ink dark:text-rose-300" onClick={save} disabled={busy}>
+            儲存
+          </button>
+        }
+      />
+      <div className="space-y-4 px-4 pb-6">
+        <button
+          type="button"
+          onClick={() => fileRef.current?.click()}
+          className="card relative mx-auto block aspect-square w-44 overflow-hidden"
+        >
+          {preview ? (
+            <img src={preview} alt="" className="h-full w-full object-cover" />
+          ) : (
+            <ProductImage product={p} className="h-full w-full" />
+          )}
+          <span className="absolute inset-x-0 bottom-0 bg-black/45 py-1.5 text-xs font-medium text-white">
+            {busy ? '處理中…' : p.image || preview ? '更換照片' : '拍照／上傳照片'}
+          </span>
+        </button>
+        <input
+          ref={fileRef}
+          type="file"
+          accept="image/*"
+          className="hidden"
+          onChange={(e) => void onFile(e.target.files?.[0])}
+        />
+
+        <div className="seg">
+          {(['in_use', 'stock', 'finished'] as ProductStatus[]).map((st) => (
+            <button key={st} type="button" aria-pressed={p.status === st} onClick={() => setStatus(st)}>
+              {STATUS_LABEL[st]}
+            </button>
+          ))}
+        </div>
+
+        <Field label="品名 *">
+          <input className="field" value={p.name} onChange={(e) => set('name', e.target.value)} placeholder="B5 全面修復霜" />
+        </Field>
+        <div className="grid grid-cols-2 gap-3">
+          <Field label="品牌">
+            <input className="field" value={p.brand} onChange={(e) => set('brand', e.target.value)} placeholder="理膚寶水" />
+          </Field>
+          <Field label="類別">
+            <select className="field" value={p.category} onChange={(e) => set('category', e.target.value)}>
+              {[...CATEGORIES, ...(CATEGORIES.includes(p.category as never) ? [] : [p.category])].map((c) => (
+                <option key={c}>{c}</option>
+              ))}
+            </select>
+          </Field>
+          <Field label="容量">
+            <input className="field" value={p.size} onChange={(e) => set('size', e.target.value)} placeholder="40ml" />
+          </Field>
+          <Field label="價格">
+            <input
+              className="field"
+              inputMode="numeric"
+              value={p.price ?? ''}
+              onChange={(e) => {
+                const n = e.target.value.replace(/[^\d]/g, '')
+                set('price', n ? Number(n) : null)
+              }}
+              placeholder="450"
+            />
+          </Field>
+          <Field label="購買日">
+            <input
+              className="field"
+              type="date"
+              value={p.purchased_at ?? ''}
+              onChange={(e) => set('purchased_at', e.target.value || null)}
+            />
+          </Field>
+          <Field label="開封日">
+            <input
+              className="field"
+              type="date"
+              value={p.opened_at ?? ''}
+              onChange={(e) => set('opened_at', e.target.value || null)}
+            />
+          </Field>
+          {p.status === 'finished' && (
+            <Field label="用完日">
+              <input
+                className="field"
+                type="date"
+                value={p.finished_at ?? ''}
+                onChange={(e) => set('finished_at', e.target.value || null)}
+              />
+            </Field>
+          )}
+          <Field label="開封後保存（月）">
+            <input
+              className="field"
+              inputMode="numeric"
+              value={p.pao_months ?? ''}
+              onChange={(e) => {
+                const n = e.target.value.replace(/[^\d]/g, '')
+                set('pao_months', n ? Number(n) : null)
+              }}
+              placeholder="12"
+            />
+          </Field>
+        </div>
+        <Field label="商品網址（之後 Phase 2 會用來自動抓圖）">
+          <input
+            className="field"
+            type="url"
+            value={p.source_url}
+            onChange={(e) => set('source_url', e.target.value)}
+            placeholder="https://"
+          />
+        </Field>
+        <Field label="備註">
+          <textarea className="field min-h-20" value={p.notes} onChange={(e) => set('notes', e.target.value)} />
+        </Field>
+
+        {error && <p className="text-sm text-red-500">{error}</p>}
+        <button className="btn btn-primary w-full py-3" onClick={save} disabled={busy}>
+          儲存
+        </button>
+      </div>
+    </>
+  )
+}

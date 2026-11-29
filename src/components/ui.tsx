@@ -1,0 +1,156 @@
+import { useEffect, useState, type ReactNode } from 'react'
+import { rawUrl } from '../lib/config'
+import { getPreview } from '../lib/image'
+import { go, useRoute } from '../lib/route'
+import { useStore } from '../lib/store'
+import { CATEGORY_ICON, type Product } from '../lib/types'
+
+/** 產品圖：本機預覽 → raw URL → 類別圖示佔位 */
+export function ProductImage({ product, className = '' }: { product: Product | undefined; className?: string }) {
+  const preview = product ? getPreview(product.id) : null
+  const src = preview ?? (product?.image ? rawUrl(product.image) : null)
+  const [broken, setBroken] = useState(false)
+  useEffect(() => setBroken(false), [src])
+  const icon = CATEGORY_ICON[product?.category ?? ''] ?? '📦'
+  return (
+    <div
+      className={`relative overflow-hidden [container-type:inline-size] bg-gradient-to-br from-rose-50 to-stone-100 dark:from-white/10 dark:to-white/5 ${className}`}
+    >
+      {src && !broken ? (
+        <img
+          src={src}
+          alt={product?.name ?? ''}
+          crossOrigin={preview ? undefined : 'anonymous'}
+          loading="lazy"
+          onError={() => setBroken(true)}
+          className="h-full w-full object-cover"
+        />
+      ) : (
+        <div className="flex h-full w-full items-center justify-center">
+          <span aria-hidden className="text-[45cqi] leading-none">{icon}</span>
+        </div>
+      )}
+    </div>
+  )
+}
+
+export function PageHeader({ title, left, right }: { title: ReactNode; left?: ReactNode; right?: ReactNode }) {
+  return (
+    <header className="safe-top sticky top-0 z-20 bg-[#fdf8f9]/90 backdrop-blur dark:bg-[#17121a]/90">
+      <div className="flex h-14 items-center gap-2 px-4">
+        <div className="flex min-w-10 items-center">{left}</div>
+        <h1 className="flex-1 truncate text-center text-lg font-bold">{title}</h1>
+        <div className="flex min-w-10 items-center justify-end gap-1">{right ?? <SyncBadge />}</div>
+      </div>
+    </header>
+  )
+}
+
+/** 右上角同步狀態：待送出筆數、同步中、錯誤 */
+export function SyncBadge() {
+  const s = useStore()
+  const n = s.queue.length
+  let text = ''
+  let tone = 'text-stone-400'
+  if (s.lastError) {
+    text = n ? `${n} 筆待送` : '!'
+    tone = 'text-amber-600 dark:text-amber-300'
+  } else if (s.syncing || n) {
+    text = '同步中'
+    tone = 'text-rose-ink dark:text-rose-200'
+  }
+  return (
+    <button
+      onClick={() => go('/settings')}
+      className={`flex items-center gap-1 rounded-full px-2 py-1 text-xs font-medium ${tone}`}
+      aria-label="設定"
+    >
+      {text && <span>{text}</span>}
+      <span className="text-lg leading-none text-stone-500 dark:text-stone-400">⚙︎</span>
+    </button>
+  )
+}
+
+const ICON_PATHS: Record<string, ReactNode> = {
+  today: (
+    <>
+      <circle cx="12" cy="12" r="4" />
+      <path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4" />
+    </>
+  ),
+  calendar: (
+    <>
+      <rect x="3" y="4.5" width="18" height="16" rx="3" />
+      <path d="M3 9.5h18M8 2.5v4M16 2.5v4" />
+    </>
+  ),
+  products: (
+    <>
+      <path d="M9 2.5h6v3.5H9z" />
+      <path d="M8 6h8a2 2 0 0 1 2 2v11.5a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2z" />
+      <path d="M6 12h12" />
+    </>
+  ),
+  stats: <path d="M4 20V10M10 20V4M16 20v-7M22 20H2" />,
+}
+
+const TABS = [
+  { key: 'today', label: '今日' },
+  { key: 'calendar', label: '月曆' },
+  { key: 'products', label: '產品' },
+  { key: 'stats', label: '統計' },
+]
+
+export function BottomNav() {
+  const route = useRoute()
+  const active = route.path[0] || 'today'
+  return (
+    <nav className="safe-bottom fixed inset-x-0 bottom-0 z-30 border-t border-stone-200/70 bg-white/95 backdrop-blur dark:border-white/10 dark:bg-[#1f1823]/95">
+      <div className="mx-auto flex max-w-md">
+        {TABS.map((t) => (
+          <button
+            key={t.key}
+            onClick={() => go(`/${t.key}`)}
+            className={`flex flex-1 flex-col items-center gap-0.5 py-2.5 text-xs font-medium ${
+              active === t.key ? 'text-rose-ink dark:text-rose-300' : 'text-stone-400'
+            }`}
+          >
+            <svg viewBox="0 0 24 24" className="h-6 w-6" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
+              {ICON_PATHS[t.key]}
+            </svg>
+            {t.label}
+          </button>
+        ))}
+      </div>
+    </nav>
+  )
+}
+
+/** 從底部滑出的面板 */
+export function Sheet({ open, onClose, children, title }: { open: boolean; onClose: () => void; children: ReactNode; title?: string }) {
+  useEffect(() => {
+    if (!open) return
+    const prev = document.body.style.overflow
+    document.body.style.overflow = 'hidden'
+    return () => {
+      document.body.style.overflow = prev
+    }
+  }, [open])
+  if (!open) return null
+  return (
+    <div className="fixed inset-0 z-40 flex items-end justify-center bg-black/30" onClick={onClose}>
+      <div
+        className="safe-bottom max-h-[85vh] w-full max-w-md overflow-y-auto rounded-t-3xl bg-white p-5 dark:bg-[#221b26]"
+        onClick={(e) => e.stopPropagation()}
+      >
+        <div className="mx-auto mb-3 h-1 w-10 rounded-full bg-stone-200 dark:bg-white/20" />
+        {title && <h2 className="mb-3 text-lg font-bold">{title}</h2>}
+        {children}
+      </div>
+    </div>
+  )
+}
+
+export function Empty({ children }: { children: ReactNode }) {
+  return <div className="px-6 py-14 text-center text-sm leading-relaxed text-stone-400">{children}</div>
+}

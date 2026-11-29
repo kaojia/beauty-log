@@ -1,0 +1,74 @@
+# 美妝消耗日曆 beauty-log
+
+手機優先的 PWA：每天早晚打卡用了哪些保養／彩妝品、月曆看使用紀錄、追蹤空瓶、防重複購買。
+資料全部存在這個 repo 的 `data` 分支（JSON + 圖片），程式碼在 `main`。
+
+- 網址：https://kaojia.github.io/beauty-log/
+- 規格：[SPEC.md](SPEC.md)
+
+## 目前進度
+
+- [x] **Phase 1**：PWA、Token 設定頁、GitHub 讀寫模組（sha 衝突重試、離線佇列）、產品庫 CRUD（手動上傳圖片）、今日打卡、月曆
+- [ ] Phase 2：自動抓產品圖（GitHub Action）
+- [ ] Phase 3：空瓶流程與統計、防重複提醒、流程模板管理
+- [ ] Phase 4：條碼掃描、評價／過敏標記、待買清單、CSV 匯出
+
+## 第一次設定（在 iMac 的「終端機」執行）
+
+```bash
+cd ~/Documents/3_個人開發/beauty-log
+npm install
+npm run dev          # 本機預覽：http://localhost:5173/beauty-log/
+```
+
+建立 GitHub repo 並推上去（需要先安裝 GitHub CLI：`brew install gh`，再 `gh auth login`）：
+
+```bash
+git init -b main
+git add .
+git commit -m "Phase 1: 打卡、月曆、產品庫"
+gh repo create kaojia/beauty-log --public --source=. --push
+```
+
+開啟 GitHub Pages：repo → **Settings → Pages → Build and deployment → Source 選「GitHub Actions」**。
+之後每次 push 到 `main`，`.github/workflows/deploy.yml` 會自動部署（約 1–2 分鐘）。
+
+## 建立 Token
+
+GitHub → Settings → Developer settings → **Fine-grained personal access tokens** → Generate new token
+
+| 設定 | 值 |
+|---|---|
+| Expiration | 自訂，例如 1 年 |
+| Repository access | Only select repositories → `kaojia/beauty-log` |
+| Permissions → Repository → Contents | **Read and write** |
+
+其他權限都不用開。Token 只存在手機的 localStorage，不會寫進程式碼或 repo。
+
+## 在手機上測試（Phase 1）
+
+1. 手機 Safari 打開 https://kaojia.github.io/beauty-log/
+2. 貼上 Token → 按「連線」。第一次會提示沒有 `data` 分支 → 按「建立 data 分支」
+3. 分享 →「加入主畫面」，之後從主畫面開啟就是全螢幕 App
+4. 測試項目：
+   - **產品**：右下角 ＋ 新增產品，拍照或從相簿選圖 → 儲存。到 GitHub 的 `data` 分支看 `data/products.json` 和 `images/products/` 有沒有新 commit
+   - **今日**：點產品圖勾選；切換早上／晚上；按「存成流程」後，隔天可用「套用早晨流程」一鍵勾選；用 ‹ › 或點日期補登過去
+   - **月曆**：每格顯示縮圖，點一天看早晚明細；上方選單篩選單一產品，會標出用過的日子
+   - **離線**：開飛航模式勾幾個產品 → 右上角顯示「N 筆待送」→ 關掉飛航模式後回到 App，會自動補送
+   - **兩台裝置**：手機和電腦同時改同一天，後送出的會自動重新讀取、合併再寫入
+
+右上角 ⚙︎ 進設定頁，可以看待送出筆數、手動同步、登出／清除 Token。
+
+## 架構筆記
+
+| 檔案 | 說明 |
+|---|---|
+| `src/lib/github.ts` | Contents API 讀寫（一律帶 Token、`?ref=data`、`cache: no-store`）、建立孤兒 `data` 分支 |
+| `src/lib/store.ts` | 全域狀態、optimistic UI、離線佇列（localStorage）、依檔案批次寫入、409/422 重新讀取合併 |
+| `src/lib/image.ts` | 前端壓縮圖片（最長邊 600px、品質 0.8、webp，iOS 不支援時改 jpg）、本機預覽快取 |
+| `public/sw.js` | Service worker：頁面網路優先、assets 快取優先、產品圖先給快取；不攔截 api.github.com |
+| `.github/workflows/deploy.yml` | 只在 `main` push 時部署 Pages |
+
+- commit message：`log: 2026-11-29 AM`、`product: add 理膚寶水 B5 修復霜`。同一筆資料在 1 秒內的連續修改會合併成一個 commit。
+- 圖片用 raw URL 顯示，新圖可能晚幾分鐘才在其他裝置出現（上傳的那台會先用本機預覽）。
+- `npm run typecheck` 做型別檢查；`npm run build` 只打包（避免型別小問題卡住部署）。

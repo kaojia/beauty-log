@@ -1,0 +1,162 @@
+import { useEffect, useMemo, useState } from 'react'
+import { Empty, PageHeader, ProductImage } from '../components/ui'
+import { addDays, defaultSlot, monthOf, prettyDate, ymd } from '../lib/date'
+import { go, useRoute } from '../lib/route'
+import { loadMonth, setLog, setRoutine, useStore } from '../lib/store'
+import { SLOT_LABEL, type Product, type Slot } from '../lib/types'
+
+export default function TodayPage() {
+  const s = useStore()
+  const route = useRoute()
+  const today = ymd()
+  const date = route.query.get('date') || today
+  const [slot, setSlot] = useState<Slot>(() => (route.query.get('slot') as Slot) || defaultSlot())
+  const [toast, setToast] = useState('')
+
+  useEffect(() => {
+    void loadMonth(monthOf(date))
+  }, [date])
+
+  const month = monthOf(date)
+  const checked = s.logs[month]?.[date]?.[slot] ?? []
+  const routine = s.routines.find((r) => r.slot === slot)
+
+  // 顯示使用中的產品；過去日期如果有記錄到已經不是使用中的產品，也一起列出
+  const items = useMemo(() => {
+    const inUse = s.products.filter((p) => p.status === 'in_use')
+    const extra = checked
+      .map((id) => s.products.find((p) => p.id === id))
+      .filter((p): p is Product => !!p && p.status !== 'in_use')
+    return [...inUse, ...extra]
+  }, [s.products, checked])
+
+  const setDate = (d: string) => go(d === today ? `/today?slot=${slot}` : `/today?date=${d}&slot=${slot}`)
+
+  const toggle = (id: string) => {
+    const next = checked.includes(id) ? checked.filter((x) => x !== id) : [...checked, id]
+    setLog(date, slot, next)
+  }
+
+  const flash = (msg: string) => {
+    setToast(msg)
+    setTimeout(() => setToast(''), 1800)
+  }
+
+  const applyRoutine = () => {
+    if (!routine) return
+    const valid = routine.product_ids.filter((id) => s.products.some((p) => p.id === id))
+    const next = Array.from(new Set([...checked, ...valid]))
+    setLog(date, slot, next)
+    flash(`已套用${routine.name}`)
+  }
+
+  const saveRoutine = () => {
+    const r = routine ?? { id: slot === 'AM' ? 'r_am' : 'r_pm', name: slot === 'AM' ? '早晨流程' : '晚間流程', slot, product_ids: [] }
+    setRoutine({ ...r, product_ids: checked })
+    flash(`已把目前勾選存成${r.name}`)
+  }
+
+  const isToday = date === today
+
+  return (
+    <>
+      <PageHeader title={isToday ? '今日打卡' : '補登打卡'} />
+      <div className="space-y-4 px-4">
+        <div className="card flex items-center justify-between px-2 py-2">
+          <button className="btn btn-ghost px-3" onClick={() => setDate(addDays(date, -1))} aria-label="前一天">
+            ‹
+          </button>
+          <label className="relative flex flex-col items-center">
+            <span className="text-base font-semibold">{prettyDate(date)}</span>
+            <span className="text-xs text-stone-400">{isToday ? '今天' : '點這裡選日期'}</span>
+            <input
+              type="date"
+              value={date}
+              max={today}
+              onChange={(e) => e.target.value && setDate(e.target.value)}
+              className="absolute inset-0 opacity-0"
+            />
+          </label>
+          <button
+            className="btn btn-ghost px-3"
+            onClick={() => setDate(addDays(date, 1))}
+            disabled={isToday}
+            aria-label="後一天"
+          >
+            ›
+          </button>
+        </div>
+
+        <div className="seg">
+          {(['AM', 'PM'] as Slot[]).map((k) => (
+            <button key={k} aria-pressed={slot === k} onClick={() => setSlot(k)}>
+              {k === 'AM' ? '☀︎ ' : '☾ '}
+              {SLOT_LABEL[k]}
+              {(s.logs[month]?.[date]?.[k]?.length ?? 0) > 0 && (
+                <span className="ml-1 text-xs text-rose-ink dark:text-rose-300">{s.logs[month]?.[date]?.[k]?.length}</span>
+              )}
+            </button>
+          ))}
+        </div>
+
+        {items.length === 0 ? (
+          <Empty>
+            還沒有「使用中」的產品。
+            <br />
+            <button className="btn btn-soft mt-4" onClick={() => go('/products/new')}>
+              ＋ 新增第一個產品
+            </button>
+          </Empty>
+        ) : (
+          <div className="grid grid-cols-3 gap-3">
+            {items.map((p) => {
+              const on = checked.includes(p.id)
+              return (
+                <button
+                  key={p.id}
+                  onClick={() => toggle(p.id)}
+                  className={`card relative overflow-hidden text-left transition active:scale-[0.97] ${
+                    on ? 'ring-2 ring-rose-ink dark:ring-rose-300' : ''
+                  }`}
+                  aria-pressed={on}
+                >
+                  <ProductImage product={p} className={`aspect-square w-full ${on ? '' : 'opacity-60 grayscale-[30%]'}`} />
+                  {on && (
+                    <span className="absolute right-1.5 top-1.5 flex h-6 w-6 items-center justify-center rounded-full bg-rose-ink text-sm font-bold text-white shadow">
+                      ✓
+                    </span>
+                  )}
+                  <div className="px-2 py-1.5">
+                    <div className="truncate text-[11px] text-stone-400">{p.brand || p.category}</div>
+                    <div className="line-clamp-2 text-xs font-medium leading-snug">{p.name}</div>
+                  </div>
+                </button>
+              )
+            })}
+          </div>
+        )}
+      </div>
+
+      {/* 主要按鈕放在拇指好按的下方 */}
+      {items.length > 0 && (
+        <div className="fixed inset-x-0 bottom-[calc(4.25rem+env(safe-area-inset-bottom))] z-20">
+          <div className="mx-auto flex max-w-md gap-2 px-4">
+            <button className="btn btn-primary flex-1 py-3" onClick={applyRoutine} disabled={!routine?.product_ids.length}>
+              套用{routine?.name ?? (slot === 'AM' ? '早晨流程' : '晚間流程')}
+            </button>
+            <button className="btn btn-ghost py-3 shadow-sm" onClick={saveRoutine} disabled={!checked.length}>
+              存成流程
+            </button>
+          </div>
+        </div>
+      )}
+      {items.length > 0 && <div className="h-16" />}
+
+      {toast && (
+        <div className="fixed inset-x-0 top-20 z-50 flex justify-center">
+          <div className="rounded-full bg-stone-900/85 px-4 py-2 text-sm text-white">{toast}</div>
+        </div>
+      )}
+    </>
+  )
+}
