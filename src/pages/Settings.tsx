@@ -3,7 +3,8 @@ import { PageHeader } from '../components/ui'
 import { clearToken, loadConfig, saveConfig } from '../lib/config'
 import { checkConnection, createDataBranch, type ConnectionInfo } from '../lib/github'
 import { go } from '../lib/route'
-import { clearLocalData, flush, refresh, useStore } from '../lib/store'
+import { SEED_PRODUCTS } from '../lib/seed'
+import { clearLocalData, flush, refresh, upsertProduct, useStore } from '../lib/store'
 
 export default function SettingsPage({ firstRun }: { firstRun: boolean }) {
   const s = useStore()
@@ -15,6 +16,9 @@ export default function SettingsPage({ firstRun }: { firstRun: boolean }) {
   const [busy, setBusy] = useState(false)
   const [msg, setMsg] = useState('')
   const hasToken = !!initial.token
+  // 產品庫裡還沒有的預設產品（用 id 判斷，匯入過就不再顯示）
+  const [seedDone, setSeedDone] = useState(() => localStorage.getItem('bl:seed-imported') === '1')
+  const pendingSeed = seedDone ? [] : SEED_PRODUCTS.filter((x) => !s.products.some((p) => p.id === x.id))
 
   const run = async (fn: () => Promise<void>) => {
     setBusy(true)
@@ -156,6 +160,26 @@ export default function SettingsPage({ firstRun }: { firstRun: boolean }) {
                 {s.loading ? '讀取中…' : '重新讀取'}
               </button>
             </div>
+          </section>
+        )}
+
+        {hasToken && s.loaded && pendingSeed.length > 0 && (
+          <section className="card space-y-3 p-4 text-sm">
+            <h2 className="text-base font-bold">匯入現有產品</h2>
+            <p className="text-stone-500">
+              預先整理好的 {pendingSeed.length} 項產品（防曬、妝前、素顏霜等），匯入後都是「使用中」，之後可以再逐一編輯、補照片。
+            </p>
+            <button
+              className="btn btn-soft w-full"
+              onClick={() => {
+                pendingSeed.forEach((p) => upsertProduct(p, true))
+                localStorage.setItem('bl:seed-imported', '1')
+                setSeedDone(true)
+                go('/products')
+              }}
+            >
+              匯入 {pendingSeed.length} 項產品
+            </button>
           </section>
         )}
 
