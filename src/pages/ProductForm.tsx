@@ -103,7 +103,8 @@ export default function ProductForm({ productId }: { productId?: string }) {
       }
     }
     if (img) {
-      const path = `images/products/${p.id}.${img.ext}`
+      // 檔名加上時間戳記，換照片時網址會變，不會被快取擋住
+      const path = `images/products/${p.id}-${Date.now().toString(36)}.${img.ext}`
       savePreview(p.id, img.dataUrl)
       putImage(path, img.base64)
       next = { ...next, image: path, image_status: 'manual' }
