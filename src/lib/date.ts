@@ -52,3 +52,15 @@ export function newProductId(): string {
   const r = Math.random().toString(36).slice(2, 6).padEnd(4, '0')
   return `p_${ymd().replace(/-/g, '')}_${r}`
 }
+
+/** 從品名找容量，例如「50ml」「4.5g」「100 片」；和 scripts/fetch_images.py 的 find_size 同一套規則 */
+export function guessSize(text: string): string {
+  const re = /(?<![\w.])(\d+(?:\.\d+)?)\s*(ml|mL|ML|g|G|公克|毫升|片|P|pcs)(?![A-Za-z])/g
+  const unitMap: Record<string, string> = { mL: 'ml', ML: 'ml', 毫升: 'ml', G: 'g', 公克: 'g', P: ' 片', pcs: ' 片', 片: ' 片' }
+  for (const m of text.matchAll(re)) {
+    const unit = unitMap[m[2]] ?? m[2]
+    if (unit === ' 片' && Number(m[1]) < 5) continue
+    return `${m[1]}${unit}`
+  }
+  return ''
+}

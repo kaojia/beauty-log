@@ -52,15 +52,19 @@ class MetaParser(HTMLParser):
         super().__init__()
         self.meta = {}
         self.jsonld = []
+        self.title = ''
         self._in_ld = False
+        self._in_title = False
         self._buf = []
 
     def handle_starttag(self, tag, attrs):
         a = {k.lower(): (v or '') for k, v in attrs}
         if tag == 'meta':
             key = (a.get('property') or a.get('name') or '').lower()
-            if key in ('og:image', 'og:image:secure_url', 'twitter:image', 'twitter:image:src') and a.get('content'):
+            if key in ('og:image', 'og:image:secure_url', 'twitter:image', 'twitter:image:src', 'og:title') and a.get('content'):
                 self.meta.setdefault(key, a['content'])
+        elif tag == 'title':
+            self._in_title = True
         elif tag == 'script' and 'ld+json' in a.get('type', '').lower():
             self._in_ld = True
             self._buf = []
@@ -68,8 +72,12 @@ class MetaParser(HTMLParser):
     def handle_data(self, data):
         if self._in_ld:
             self._buf.append(data)
+        elif self._in_title:
+            self.title += data
 
     def handle_endtag(self, tag):
+        if tag == 'title':
+            self._in_title = False
         if tag == 'script' and self._in_ld:
             self._in_ld = False
             self.jsonld.append(''.join(self._buf))
@@ -106,6 +114,29 @@ def image_from_jsonld(blocks):
         except Exception:
             continue
     return None
+
+
+SIZE_RE = re.compile(
+    r'(?<![\w.])(\d+(?:\.\d+)?)\s*(ml|mL|ML|g|G|公克|毫升|片|P|pcs)(?![A-Za-z])'
+)
+
+
+def find_size(*texts):
+    """從品名或商品頁標題找容量，例如「50ml」「4.5g」「100 片」；找不到回傳 None"""
+    for text in texts:
+        for m in SIZE_RE.finditer(text or ''):
+            num, unit = m.group(1), m.group(2)
+            unit = {'mL': 'ml', 'ML': 'ml', '毫升': 'ml', 'G': 'g', '公克': 'g', 'P': ' 片', 'pcs': ' 片', '片': ' 片'}.get(unit, unit)
+            if unit == ' 片' and float(num) < 5:
+                continue  # 「1P」「2片」多半是組合數量，不是容量
+            return f'{num}{unit}'
+    return None
+
+
+def page_title(html):
+    p = MetaParser()
+    p.feed(html)
+    return p.meta.get('og:title') or p.title.strip()
 
 
 def find_image_url(page_url, html):
@@ -198,13 +229,17 @@ def fetch(out_dir):
         if i:
             time.sleep(DELAY)
         url = p.get('image_url') or p['source_url']
+        size = None if p.get('size') else find_size(p.get('name'))
         try:
             page = p.get('source_url') if p.get('image_url') else None
             final, ctype, body = http_get(url, referer=page)
             if ctype.startswith('image/'):
                 img_bytes = body
             else:
-                img_url = find_image_url(final, body.decode('utf-8', 'replace'))
+                html = body.decode('utf-8', 'replace')
+                if not size and not p.get('size'):
+                    size = find_size(page_title(html))  # 順便從商品頁標題抓容量
+                img_url = find_image_url(final, html)
                 if not img_url:
                     raise RuntimeError('頁面上找不到 og:image / twitter:image / JSON-LD 圖片')
                 time.sleep(DELAY)
@@ -214,13 +249,13 @@ def fetch(out_dir):
             name = f"{p['id']}-{hashlib.sha1(webp).hexdigest()[:8]}.webp"
             with open(os.path.join(out_dir, name), 'wb') as f:
                 f.write(webp)
-            results[p['id']] = {'source_url': url, 'ok': True, 'file': name}
+            results[p['id']] = {'source_url': url, 'ok': True, 'file': name, 'size': size}
             print(f"✓ {p['id']} {p.get('brand', '')} {p.get('name', '')} ({len(webp) // 1024} KB)")
         except Exception as e:  # noqa: BLE001
             msg = str(e)
             if hasattr(e, 'code'):
                 msg = f'HTTP {e.code}'
-            results[p['id']] = {'source_url': url, 'ok': False, 'error': msg[:200]}
+            results[p['id']] = {'source_url': url, 'ok': False, 'error': msg[:200], 'size': size}
             print(f"✗ {p['id']} {p.get('brand', '')} {p.get('name', '')}: {msg}")
     json.dump(results, open(os.path.join(out_dir, 'results.json'), 'w', encoding='utf-8'), ensure_ascii=False, indent=2)
 
@@ -238,6 +273,8 @@ def apply(out_dir):
         # 抓圖期間如果使用者改了網址或自己上傳了照片，就不要覆蓋
         if not r or p.get('image_status') != 'pending' or (p.get('image_url') or p.get('source_url')) != r['source_url']:
             continue
+        if r.get('size') and not p.get('size'):
+            p['size'] = r['size']  # 只補空白的容量，不覆蓋自己填的
         if r['ok']:
             dest = f"{IMG_DIR}/{r['file']}"
             with open(os.path.join(out_dir, r['file']), 'rb') as src, open(dest, 'wb') as dst:

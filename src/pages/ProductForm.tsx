@@ -1,6 +1,6 @@
 import { useRef, useState, type ReactNode, useEffect } from 'react'
 import { PageHeader, ProductImage } from '../components/ui'
-import { newProductId, ymd } from '../lib/date'
+import { guessSize, newProductId, ymd } from '../lib/date'
 import { compressImage, savePreview } from '../lib/image'
 import { back, go } from '../lib/route'
 import { putImage, upsertProduct, useStore } from '../lib/store'
@@ -105,7 +105,8 @@ export default function ProductForm({ productId }: { productId?: string }) {
       ...p,
       name: p.name.trim(),
       brand: p.brand.trim(),
-      size: p.size.trim(),
+      // 沒填容量就從品名找（例如「防曬乳 50ml」）
+      size: p.size.trim() || guessSize(p.name),
       source_url: p.source_url.trim(),
     }
     // 有商品網址、沒有自己上傳照片 → 交給 GitHub Action 抓圖
