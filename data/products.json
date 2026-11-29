@@ -184,7 +184,7 @@
     "price": null,
     "source_url": "https://www.tw.coupang.com/products/590454613573637?itemId=564336212754433&vendorItemId=564336208609280",
     "image": "images/products/p_20261129_s010.webp",
-    "image_status": "pending",
+    "image_status": "failed",
     "status": "in_use",
     "purchased_at": null,
     "opened_at": "2026-09-06",
@@ -197,14 +197,15 @@
     "id": "p_20261129_s010",
     "brand": "Kiss Me",
     "name": "mommy 防曬",
-    "category": "防曬"
+    "category": "防曬",
+    "image_error": "HTTP 403"
   },
   {
     "size": "",
     "price": null,
     "source_url": "https://www.momoshop.com.tw/TP/TP0010040/goodsDetail/TP00100400005501",
     "image": "images/products/p_20261129_s011.webp",
-    "image_status": "pending",
+    "image_status": "failed",
     "status": "in_use",
     "purchased_at": null,
     "opened_at": "2026-11-29",
@@ -217,6 +218,7 @@
     "id": "p_20261129_s011",
     "brand": "Espoir",
     "name": "Silk Skin Layer Cushion（含補充蕊）",
-    "category": "底妝"
+    "category": "底妝",
+    "image_error": "HTTP 403"
   }
 ]
