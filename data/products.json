@@ -2,9 +2,9 @@
   {
     "size": "",
     "price": null,
-    "source_url": "https://www.mirai-skin.com/zh-hant/products/dalba-waterfull-essence-sun-cream-spf50-pa-50ml",
+    "source_url": "https://www.mirai-skin.com/products/dalba-waterfull-tone-up-sun-cream-spf-50-pa-50ml",
     "image": "images/products/p_20261129_s001.webp",
-    "image_status": "done",
+    "image_status": "pending",
     "status": "in_use",
     "purchased_at": null,
     "opened_at": "2026-01-01",
@@ -16,7 +16,7 @@
     "notes": "開封日只記到月份",
     "id": "p_20261129_s001",
     "brand": "d'Alba",
-    "name": "防曬",
+    "name": "Waterfull 粉色素顏防曬 Tone-Up Sun Cream",
     "category": "防曬"
   },
   {
