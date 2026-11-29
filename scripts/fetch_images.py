@@ -35,8 +35,11 @@ QUALITY = 80
 DELAY = 2.5  # 每個請求之間至少間隔 2 秒
 
 
-def http_get(url, accept='text/html,application/xhtml+xml,*/*;q=0.8'):
-    req = Request(url, headers={'User-Agent': UA, 'Accept': accept, 'Accept-Language': 'zh-TW,zh;q=0.9,en;q=0.8'})
+def http_get(url, accept='text/html,application/xhtml+xml,*/*;q=0.8', referer=None):
+    headers = {'User-Agent': UA, 'Accept': accept, 'Accept-Language': 'zh-TW,zh;q=0.9,en;q=0.8'}
+    if referer:
+        headers['Referer'] = referer  # 有些圖片 CDN 會檢查來源頁（防盜連）
+    req = Request(url, headers=headers)
     with urlopen(req, timeout=25) as res:
         ctype = res.headers.get('Content-Type', '')
         body = res.read(15 * 1024 * 1024)
@@ -145,7 +148,8 @@ def fetch(out_dir):
             time.sleep(DELAY)
         url = p.get('image_url') or p['source_url']
         try:
-            final, ctype, body = http_get(url)
+            page = p.get('source_url') if p.get('image_url') else None
+            final, ctype, body = http_get(url, referer=page)
             if ctype.startswith('image/'):
                 img_bytes = body
             else:
@@ -153,7 +157,7 @@ def fetch(out_dir):
                 if not img_url:
                     raise RuntimeError('頁面上找不到 og:image / twitter:image / JSON-LD 圖片')
                 time.sleep(DELAY)
-                _, ictype, img_bytes = http_get(img_url, accept='image/avif,image/webp,image/*,*/*;q=0.8')
+                _, ictype, img_bytes = http_get(img_url, accept='image/avif,image/webp,image/*,*/*;q=0.8', referer=final)
             webp = to_webp(img_bytes)
             # 檔名帶內容雜湊：換圖時網址跟著變，手機和 CDN 的舊快取就不會擋住新圖
             name = f"{p['id']}-{hashlib.sha1(webp).hexdigest()[:8]}.webp"
