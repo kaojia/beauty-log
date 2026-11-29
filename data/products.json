@@ -1927,13 +1927,33 @@
     "image": "images/products/p_20261130_s097-8783cf3a.webp",
     "image_status": "done",
     "status": "stock",
-    "purchased_at": null,
+    "purchased_at": "2026-04-01",
     "opened_at": null,
     "finished_at": null,
     "pao_months": 12,
     "barcode": "",
     "rating": null,
     "reaction": false,
-    "notes": ""
+    "notes": "購買日只記到月份"
+  },
+  {
+    "id": "p_20261130_s098",
+    "brand": "medicube",
+    "name": "Collagen Night Wrapping Mask 膠原蛋白撕拉面膜",
+    "category": "面膜",
+    "size": "75ml",
+    "price": null,
+    "source_url": "https://global.oliveyoung.com/product/detail?prdtNo=GA251034562",
+    "image": "images/products/p_20261130_s098-d619936e.webp",
+    "image_status": "done",
+    "status": "stock",
+    "purchased_at": "2026-04-01",
+    "opened_at": null,
+    "finished_at": null,
+    "pao_months": 12,
+    "barcode": "",
+    "rating": null,
+    "reaction": false,
+    "notes": "購買日只記到月份"
   }
 ]
