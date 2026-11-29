@@ -2,9 +2,9 @@
   {
     "size": "",
     "price": null,
-    "source_url": "https://www.mirai-skin.com/products/dalba-waterfull-tone-up-sun-cream-spf-50-pa-50ml",
+    "source_url": "https://www.momoshop.com.tw/TP/TP0009027/goodsDetail/TP00090270000705",
     "image": "images/products/p_20261129_s001.webp",
-    "image_status": "done",
+    "image_status": "pending",
     "status": "in_use",
     "purchased_at": null,
     "opened_at": "2026-01-01",
@@ -16,8 +16,9 @@
     "notes": "開封日只記到月份",
     "id": "p_20261129_s001",
     "brand": "d'Alba",
-    "name": "Waterfull 粉色素顏防曬 Tone-Up Sun Cream",
-    "category": "防曬"
+    "name": "粉色提亮防曬妝前乳 SPF50+ 50ml",
+    "category": "防曬",
+    "image_url": "https://i7.momoshop.com.tw/1779387456/goodsimg/TP000/9027/0000/705/TP00090270000705_L_m.jpg"
   },
   {
     "size": "",
