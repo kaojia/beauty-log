@@ -165,6 +165,7 @@ export default function ProductsPage() {
                         <div className="flex items-center gap-2 text-xs text-stone-400">
                           {p.stars ? <Stars value={p.stars} size="text-xs" /> : null}
                           {p.size && <span>{p.size}</span>}
+                          {p.status === 'finished' && p.discarded && <span>🗑️ 過期丟掉</span>}
                           {p.image_status === 'pending' && <span>⏳ 抓圖中</span>}
                           {p.image_status === 'failed' && <span className="text-amber-600 dark:text-amber-300">⚠️ 抓圖失敗</span>}
                         </div>

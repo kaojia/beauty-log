@@ -10,7 +10,7 @@ export default function ProductDetail({ productId }: { productId: string }) {
   const p = s.products.find((x) => x.id === productId)
   const [loadingLogs, setLoadingLogs] = useState(true)
   const [confirmDelete, setConfirmDelete] = useState(false)
-  const [finishing, setFinishing] = useState(false)
+  const [finishing, setFinishing] = useState<null | 'finish' | 'discard'>(null)
 
   useEffect(() => {
     let alive = true
@@ -53,7 +53,7 @@ export default function ProductDetail({ productId }: { productId: string }) {
   const stats: { label: string; value: string; tone?: string }[] = [
     { label: '累計使用', value: loadingLogs && !usage.count ? '…' : `${usage.count} 次` },
     {
-      label: p.status === 'finished' ? '用了幾天' : '開封天數',
+      label: p.status === 'finished' && !p.discarded ? '用了幾天' : '開封天數',
       value: openedDays === null ? '—' : `${openedDays} 天`,
     },
     {
@@ -69,7 +69,7 @@ export default function ProductDetail({ productId }: { productId: string }) {
     ['價格', p.price != null ? `NT$ ${p.price.toLocaleString()}` : null],
     ['購買日', p.purchased_at],
     ['開封日', p.opened_at],
-    ['用完日', p.finished_at],
+    [p.discarded ? '丟掉日' : '用完日', p.finished_at],
     ['評價', p.rating ? RATING_LABEL[p.rating] + (p.reaction ? '・用了不舒服' : '') : p.reaction ? '用了不舒服' : null],
     ['PAO', p.pao_months ? `${p.pao_months} 個月${expiry ? `（到 ${expiry}）` : ''}` : null],
     ['最後使用', usage.last],
@@ -98,7 +98,7 @@ export default function ProductDetail({ productId }: { productId: string }) {
             <div className="text-sm text-stone-400">{p.brand}</div>
             <h2 className="text-xl font-bold leading-snug">{p.name}</h2>
             <span className="mt-1 inline-block rounded-full bg-rose-ink/10 px-2.5 py-0.5 text-xs font-semibold text-rose-ink dark:bg-rose-300/15 dark:text-rose-200">
-              {STATUS_LABEL[p.status]}
+              {p.status === 'finished' && p.discarded ? '過期丟掉' : STATUS_LABEL[p.status]}
             </span>
             <div className="mt-2">
               <Stars value={p.stars} onChange={(v) => upsertProduct({ ...p, stars: v }, false)} />
@@ -150,9 +150,14 @@ export default function ProductDetail({ productId }: { productId: string }) {
         </dl>
 
         {p.status === 'in_use' && (
-          <button className="btn btn-primary w-full py-3" onClick={() => setFinishing(true)}>
-            🫙 我用完了
-          </button>
+          <div className="flex gap-2">
+            <button className="btn btn-primary flex-1 py-3" onClick={() => setFinishing('finish')}>
+              🫙 我用完了
+            </button>
+            <button className="btn btn-ghost py-3" onClick={() => setFinishing('discard')}>
+              🗑️ 過期丟掉
+            </button>
+          </div>
         )}
         {p.status === 'stock' && (
           <button
@@ -160,6 +165,11 @@ export default function ProductDetail({ productId }: { productId: string }) {
             onClick={() => upsertProduct({ ...p, status: 'in_use', opened_at: p.opened_at ?? today }, false)}
           >
             ✂️ 開封使用（開封日記為今天）
+          </button>
+        )}
+        {p.status === 'stock' && (
+          <button className="btn btn-ghost w-full" onClick={() => setFinishing('discard')}>
+            🗑️ 過期丟掉
           </button>
         )}
 
@@ -189,13 +199,24 @@ export default function ProductDetail({ productId }: { productId: string }) {
           </button>
         )}
       </div>
-      <FinishSheet product={p} open={finishing} onClose={() => setFinishing(false)} />
+      <FinishSheet product={p} mode={finishing ?? 'finish'} open={!!finishing} onClose={() => setFinishing(null)} />
     </>
   )
 }
 
 /** 空瓶流程：記用完日與評價 → 同類別有囤貨就問要不要開封下一瓶 */
-function FinishSheet({ product, open, onClose }: { product: Product; open: boolean; onClose: () => void }) {
+function FinishSheet({
+  product,
+  mode,
+  open,
+  onClose,
+}: {
+  product: Product
+  mode: 'finish' | 'discard'
+  open: boolean
+  onClose: () => void
+}) {
+  const discard = mode === 'discard'
   const s = useStore()
   const [date, setDate] = useState(ymd())
   const [rating, setRating] = useState<Rating | null>(product.rating)
@@ -219,8 +240,9 @@ function FinishSheet({ product, open, onClose }: { product: Product; open: boole
     .sort((a, b) => Number(b.brand === product.brand) - Number(a.brand === product.brand))
 
   const confirm = () => {
-    upsertProduct({ ...product, status: 'finished', finished_at: date, rating, reaction }, false)
-    if (stock.length) setStep('next')
+    upsertProduct({ ...product, status: 'finished', finished_at: date, rating, reaction, discarded: discard || undefined }, false)
+    // 丟掉的是囤貨就不用問要不要開下一瓶
+    if (stock.length && product.status === 'in_use') setStep('next')
     else onClose()
   }
 
@@ -233,15 +255,20 @@ function FinishSheet({ product, open, onClose }: { product: Product; open: boole
   const days = product.opened_at ? daysBetween(product.opened_at, date) : null
 
   return (
-    <Sheet open={open} onClose={onClose} title={step === 'form' ? '恭喜空瓶 🎉' : `要開封下一個${product.category}嗎？`}>
+    <Sheet open={open} onClose={onClose} title={step === 'next' ? `要開封下一個${product.category}嗎？` : discard ? '過期丟掉 🗑️' : '恭喜空瓶 🎉'}>
       {step === 'form' ? (
         <div className="space-y-4">
           <p className="text-sm text-stone-500">
             {product.brand} {product.name}
-            {days !== null && days >= 0 && <>，用了 {days} 天</>}
+            {days !== null && days >= 0 && <>，{discard ? '開封' : '用了'} {days} 天</>}
           </p>
+          {discard && (
+            <p className="text-xs leading-relaxed text-stone-400">
+              會移到「空瓶」分頁並標示「過期丟掉」，打卡紀錄都會保留，但不算進平均一瓶用多久。
+            </p>
+          )}
           <label className="block text-sm">
-            <span className="mb-1 block text-stone-400">用完日</span>
+            <span className="mb-1 block text-stone-400">{discard ? '丟掉日' : '用完日'}</span>
             <input type="date" className="field" value={date} max={ymd()} onChange={(e) => e.target.value && setDate(e.target.value)} />
           </label>
           <div className="text-sm">
@@ -259,7 +286,7 @@ function FinishSheet({ product, open, onClose }: { product: Product; open: boole
             用了不舒服（之後新增或查詢時會提醒）
           </label>
           <button className="btn btn-primary w-full py-3" onClick={confirm}>
-            確定空瓶
+            {discard ? '確定丟掉' : '確定空瓶'}
           </button>
         </div>
       ) : (

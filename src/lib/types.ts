@@ -25,6 +25,8 @@ export interface Product {
   image_error?: string
   /** 評分 1–5 顆星，未評分為 undefined */
   stars?: number
+  /** status 為 finished 時：true 表示過期丟掉（沒用完），不算進平均使用天數 */
+  discarded?: boolean
   /** 使用心得，新的在前 */
   reviews?: Review[]
 }

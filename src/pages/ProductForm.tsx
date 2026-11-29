@@ -78,6 +78,7 @@ export default function ProductForm({ productId }: { productId?: string }) {
       status: st,
       opened_at: st === 'in_use' && !x.opened_at ? ymd() : x.opened_at,
       finished_at: st === 'finished' ? (x.finished_at ?? ymd()) : null,
+      discarded: st === 'finished' ? x.discarded : undefined,
     }))
   }
 

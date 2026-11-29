@@ -15,9 +15,11 @@ export default function StatsPage() {
   const cards = [
     { label: '使用中', value: s.products.filter((p) => p.status === 'in_use').length },
     { label: '囤貨', value: s.products.filter((p) => p.status === 'stock').length },
-    { label: `${year} 空瓶`, value: finished.filter((p) => p.finished_at?.startsWith(year)).length },
-    { label: '本月空瓶', value: finished.filter((p) => p.finished_at?.startsWith(thisMonth)).length },
+    { label: `${year} 空瓶`, value: finished.filter((p) => !p.discarded && p.finished_at?.startsWith(year)).length },
+    { label: '本月空瓶', value: finished.filter((p) => !p.discarded && p.finished_at?.startsWith(thisMonth)).length },
   ]
+
+  const discardedThisYear = finished.filter((p) => p.discarded && p.finished_at?.startsWith(year)).length
 
   // 開封後快到期（30 天內）或已過期的使用中產品
   const expiring = useMemo(
@@ -34,7 +36,7 @@ export default function StatsPage() {
   const avgDays = useMemo(() => {
     const m = new Map<string, number[]>()
     for (const p of finished) {
-      if (!p.opened_at || !p.finished_at) continue
+      if (p.discarded || !p.opened_at || !p.finished_at) continue
       const d = daysBetween(p.opened_at, p.finished_at)
       if (d < 0) continue
       m.set(p.category, [...(m.get(p.category) ?? []), d])
@@ -66,6 +68,10 @@ export default function StatsPage() {
             </div>
           ))}
         </div>
+
+        {discardedThisYear > 0 && (
+          <p className="-mt-2 text-center text-xs text-stone-400">{year} 另有 {discardedThisYear} 個過期丟掉</p>
+        )}
 
         <section className="space-y-2">
           <h2 className="text-sm font-bold text-stone-500 dark:text-stone-400">⏰ 開封期限提醒</h2>
@@ -122,8 +128,14 @@ export default function StatsPage() {
                 </div>
                 <div className="grid grid-cols-4 gap-2">
                   {list.map((p) => (
-                    <button key={p.id} onClick={() => go(`/products/${p.id}`)} className="card overflow-hidden" title={`${p.brand} ${p.name}`}>
-                      <ProductImage product={p} className="aspect-square w-full" />
+                    <button
+                      key={p.id}
+                      onClick={() => go(`/products/${p.id}`)}
+                      className="card relative overflow-hidden"
+                      title={`${p.brand} ${p.name}${p.discarded ? '（過期丟掉）' : ''}`}
+                    >
+                      <ProductImage product={p} className={`aspect-square w-full ${p.discarded ? 'opacity-50 grayscale' : ''}`} />
+                      {p.discarded && <span className="absolute bottom-0.5 right-1 text-sm">🗑️</span>}
                     </button>
                   ))}
                 </div>
