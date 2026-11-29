@@ -4,7 +4,8 @@
 兩個步驟分開，避免和手機 App 同時寫入 products.json 時互相覆蓋：
 
   fetch  找出 image_status == "pending" 且有 source_url 的產品，
-         下載圖片 → 縮成最長邊 600px 的 webp → 存到 OUT_DIR，
+         下載圖片 → 標準化（裁掉四周背景、淺色底校正成純白、置中補成正方形）
+         → 縮成 600×600 的 webp → 存到 OUT_DIR，
          結果寫到 OUT_DIR/results.json（不動 products.json）
   apply  把 results.json 套用到「最新的」products.json：
          只更新仍是 pending、且 source_url 沒被改過的產品
@@ -119,6 +120,55 @@ def find_image_url(page_url, html):
     return None
 
 
+FILL = 0.8  # 產品占正方形畫面的比例（長邊）
+
+
+def _corner_color(im):
+    """取四個角落小區塊的中位數顏色當作背景色，並回傳背景是否「乾淨一致」"""
+    from PIL import ImageStat
+
+    w, h = im.size
+    k = max(4, min(w, h) // 40)
+    boxes = [(0, 0, k, k), (w - k, 0, w, k), (0, h - k, k, h), (w - k, h - k, w, h)]
+    colors = [tuple(int(c) for c in ImageStat.Stat(im.crop(b)).median) for b in boxes]
+    med = tuple(sorted(c[i] for c in colors)[2] for i in range(3))
+    spread = max(max(abs(c[i] - med[i]) for i in range(3)) for c in colors)
+    return med, spread <= 12
+
+
+def normalize(im):
+    """統一商品圖：裁掉四周背景 → 淺色背景校正成純白 → 置中放進正方形，產品占 80%"""
+    from PIL import Image, ImageChops
+
+    bg, uniform = _corner_color(im)
+    if uniform:
+        diff = ImageChops.difference(im, Image.new('RGB', im.size, bg)).convert('L')
+        mask = diff.point(lambda v: 255 if v > 22 else 0)
+        bbox = mask.getbbox()
+        if bbox:
+            bw, bh = bbox[2] - bbox[0], bbox[3] - bbox[1]
+            if bw * bh > 0.02 * im.size[0] * im.size[1]:  # 避免誤判成只剩雜點
+                im = im.crop(bbox)
+        light = min(bg) >= 215 and max(bg) - min(bg) <= 20
+        if light and bg != (255, 255, 255):
+            # 淺灰、米白底 → 等比例拉亮成純白，產品顏色幾乎不受影響
+            lut = []
+            for ch in range(3):
+                scale = 255 / max(bg[ch], 1)
+                lut += [min(255, round(v * scale)) for v in range(256)]
+            im = im.point(lut)
+        canvas_color = (255, 255, 255) if light else bg
+    else:
+        canvas_color = (255, 255, 255)  # 背景雜亂（例如實拍照）就不裁切，只補成正方形
+    w, h = im.size
+    side = max(w, h)
+    if uniform:
+        side = round(side / FILL)
+    canvas = Image.new('RGB', (side, side), canvas_color)
+    canvas.paste(im, ((side - w) // 2, (side - h) // 2))
+    return canvas
+
+
 def to_webp(data):
     from PIL import Image
 
@@ -131,6 +181,7 @@ def to_webp(data):
         im = bg
     else:
         im = im.convert('RGB')
+    im = normalize(im)
     im.thumbnail((MAX_SIDE, MAX_SIDE), Image.LANCZOS)
     out = io.BytesIO()
     im.save(out, 'WEBP', quality=QUALITY, method=6)
