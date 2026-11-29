@@ -376,16 +376,17 @@
     "source_url": "https://global.oliveyoung.com/product/detail?prdtNo=GA210004301",
     "image": "images/products/p_20261129_s019-b7440c90.webp",
     "image_status": "done",
-    "status": "in_use",
+    "status": "finished",
     "purchased_at": null,
     "opened_at": "2023-11-01",
-    "finished_at": null,
+    "finished_at": "2026-11-29",
     "pao_months": 12,
     "barcode": "",
-    "rating": null,
+    "rating": "repurchase",
     "reaction": false,
     "notes": "開封日只記到月份",
-    "image_url": "https://cdn-image.oliveyoung.com/mig/prdtImg/0dd68ce694e70d40ea96f72f574abe09.jpg"
+    "image_url": "https://cdn-image.oliveyoung.com/mig/prdtImg/0dd68ce694e70d40ea96f72f574abe09.jpg",
+    "discarded": true
   },
   {
     "id": "p_20261129_s020",
