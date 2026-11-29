@@ -10,7 +10,8 @@
          只更新仍是 pending、且 source_url 沒被改過的產品
 
 source_url 可以是商品頁（依序找 og:image → twitter:image → JSON-LD image），
-也可以直接是圖片網址。
+也可以直接是圖片網址。商品頁擋爬蟲時（momo、酷澎、蝦皮常見），
+可以另外填 image_url（圖片本身的網址），會優先使用。
 """
 import io
 import json
@@ -135,13 +136,13 @@ def to_webp(data):
 def fetch(out_dir):
     os.makedirs(out_dir, exist_ok=True)
     products = json.load(open(PRODUCTS, encoding='utf-8'))
-    todo = [p for p in products if p.get('image_status') == 'pending' and p.get('source_url')]
+    todo = [p for p in products if p.get('image_status') == 'pending' and (p.get('image_url') or p.get('source_url'))]
     print(f'{len(todo)} 個產品等待抓圖')
     results = {}
     for i, p in enumerate(todo):
         if i:
             time.sleep(DELAY)
-        url = p['source_url']
+        url = p.get('image_url') or p['source_url']
         try:
             final, ctype, body = http_get(url)
             if ctype.startswith('image/'):
@@ -178,7 +179,7 @@ def apply(out_dir):
     for p in products:
         r = results.get(p['id'])
         # 抓圖期間如果使用者改了網址或自己上傳了照片，就不要覆蓋
-        if not r or p.get('image_status') != 'pending' or p.get('source_url') != r['source_url']:
+        if not r or p.get('image_status') != 'pending' or (p.get('image_url') or p.get('source_url')) != r['source_url']:
             continue
         if r['ok']:
             dest = f"{IMG_DIR}/{r['file']}"
