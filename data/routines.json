@@ -1,0 +1,14 @@
+[
+  {
+    "id": "r_am",
+    "name": "早晨流程",
+    "slot": "AM",
+    "product_ids": []
+  },
+  {
+    "id": "r_pm",
+    "name": "晚間流程",
+    "slot": "PM",
+    "product_ids": []
+  }
+]
