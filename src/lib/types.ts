@@ -18,6 +18,8 @@ export interface Product {
   opened_at: string | null
   finished_at: string | null
   pao_months: number | null
+  /** pao_months 是照商品標示填的（不會被「套用類別預設」覆蓋） */
+  pao_from_spec?: boolean
   barcode: string
   rating: Rating | null
   reaction: boolean
@@ -75,3 +77,43 @@ export const STATUS_LABEL: Record<ProductStatus, string> = {
 export const SLOT_LABEL: Record<Slot, string> = { AM: '早上', PM: '晚上' }
 
 export const RATING_LABEL: Record<Rating, string> = { repurchase: '會回購', ok: '普通', never_again: '不再買' }
+
+/** data/settings.json：跨裝置同步的設定 */
+export interface AppSettings {
+  /** 各類別開封後可用幾個月（沒設定就用 PAO_DEFAULT） */
+  pao_defaults?: Record<string, number>
+}
+
+/** 開封後可用月數的預設值：一般保養品、彩妝多半 12 個月；液狀眼妝（睫毛膏、染眉膏）乾得快、容易滋生細菌，6 個月 */
+export const PAO_DEFAULT: Record<string, number> = {
+  卸妝: 12,
+  洗面乳: 12,
+  化妝水: 12,
+  棉片: 6,
+  精華: 12,
+  功效精華: 12,
+  乳液: 12,
+  乳霜: 12,
+  眼霜: 6,
+  防曬: 12,
+  底妝: 12,
+  腮紅: 12,
+  眉彩: 12,
+  眼妝: 6,
+  唇彩: 12,
+  面膜: 12,
+  身體保養: 12,
+  洗髮護髮: 12,
+  美妝工具: 12,
+  其他: 12,
+}
+
+/** 品名看得出是染眉膏、睫毛膏的，不管放在哪個類別都用這個月數 */
+export const MASCARA_RE = /染眉膏|(?<!附)眉膏|眉毛膏|睫毛膏|mascara|browcara|brow lacquer/i
+export const MASCARA_PAO = 6
+
+/** 新增產品或換類別時，開封期限的預設月數 */
+export function defaultPao(category: string, name: string, settings?: AppSettings): number {
+  if (MASCARA_RE.test(name)) return settings?.pao_defaults?.['染眉膏・睫毛膏'] ?? MASCARA_PAO
+  return settings?.pao_defaults?.[category] ?? PAO_DEFAULT[category] ?? 12
+}

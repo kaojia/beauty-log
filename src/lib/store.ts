@@ -17,7 +17,7 @@ import {
   textToBase64,
 } from './github'
 import { monthOf, ymd } from './date'
-import type { MonthLog, Product, Routine, Slot } from './types'
+import type { AppSettings, MonthLog, Product, Routine, Slot } from './types'
 
 // ---------- Ops ----------
 
@@ -32,10 +32,12 @@ export type Op =
   | (OpBase & { kind: 'product.delete'; productId: string })
   | (OpBase & { kind: 'routine.set'; routine: Routine })
   | (OpBase & { kind: 'routine.delete'; routineId: string })
+  | (OpBase & { kind: 'settings.set'; settings: AppSettings })
   | (OpBase & { kind: 'image.put'; path: string; base64: string })
 
 export const PRODUCTS_FILE = 'data/products.json'
 export const ROUTINES_FILE = 'data/routines.json'
+export const SETTINGS_FILE = 'data/settings.json'
 export const logFile = (month: string) => `data/logs/${month}.json`
 
 function fileOf(op: Op): string {
@@ -48,6 +50,8 @@ function fileOf(op: Op): string {
     case 'routine.set':
     case 'routine.delete':
       return ROUTINES_FILE
+    case 'settings.set':
+      return SETTINGS_FILE
     case 'image.put':
       return op.path
   }
@@ -84,6 +88,8 @@ function applyOp(data: unknown, op: Op): unknown {
     }
     case 'routine.delete':
       return (data as Routine[]).filter((r) => r.id !== op.routineId)
+    case 'settings.set':
+      return { ...(data as AppSettings), ...op.settings }
     case 'image.put':
       return data
   }
@@ -94,6 +100,7 @@ function applyOp(data: unknown, op: Op): unknown {
 export interface State {
   products: Product[]
   routines: Routine[]
+  settings: AppSettings
   logs: Record<string, MonthLog>
   loadedMonths: string[]
   queue: Op[]
@@ -116,15 +123,17 @@ function readLS<T>(key: string, fallback: T): T {
   }
 }
 
-const cached = readLS<Pick<State, 'products' | 'routines' | 'logs'>>(CACHE_KEY, {
+const cached = readLS<Pick<State, 'products' | 'routines' | 'logs' | 'settings'>>(CACHE_KEY, {
   products: [],
   routines: [],
+  settings: {},
   logs: {},
 })
 
 let state: State = {
   products: cached.products ?? [],
   routines: cached.routines ?? [],
+  settings: cached.settings ?? {},
   logs: cached.logs ?? {},
   loadedMonths: [],
   queue: readLS<Op[]>(QUEUE_KEY, []),
@@ -139,9 +148,9 @@ const listeners = new Set<() => void>()
 
 function setState(patch: Partial<State>) {
   state = { ...state, ...patch }
-  if ('products' in patch || 'routines' in patch || 'logs' in patch) {
+  if ('products' in patch || 'routines' in patch || 'logs' in patch || 'settings' in patch) {
     try {
-      localStorage.setItem(CACHE_KEY, JSON.stringify({ products: state.products, routines: state.routines, logs: state.logs }))
+      localStorage.setItem(CACHE_KEY, JSON.stringify({ products: state.products, routines: state.routines, settings: state.settings, logs: state.logs }))
     } catch {
       /* 容量不足就算了，資料仍在 GitHub */
     }
@@ -174,6 +183,7 @@ export function useStore(): State {
 function setFileData(file: string, data: unknown) {
   if (file === PRODUCTS_FILE) setState({ products: data as Product[] })
   else if (file === ROUTINES_FILE) setState({ routines: data as Routine[] })
+  else if (file === SETTINGS_FILE) setState({ settings: data as AppSettings })
   else if (file.startsWith('data/logs/')) {
     const month = file.slice('data/logs/'.length, -'.json'.length)
     setState({ logs: { ...state.logs, [month]: data as MonthLog } })
@@ -197,6 +207,7 @@ function withPending(file: string, data: unknown, exclude?: Set<string>): unknow
 function currentData(file: string): unknown {
   if (file === PRODUCTS_FILE) return state.products
   if (file === ROUTINES_FILE) return state.routines
+  if (file === SETTINGS_FILE) return state.settings
   const month = file.slice('data/logs/'.length, -'.json'.length)
   return state.logs[month] ?? {}
 }
@@ -208,9 +219,10 @@ export async function refresh(): Promise<void> {
   setState({ loading: true })
   try {
     const months = Array.from(new Set([...state.loadedMonths, monthOf(ymd())]))
-    const [p, r, ...ms] = await Promise.all([
+    const [p, r, st, ...ms] = await Promise.all([
       getJson<Product[]>(PRODUCTS_FILE, []),
       getJson<Routine[]>(ROUTINES_FILE, []),
+      getJson<AppSettings>(SETTINGS_FILE, {}),
       ...months.map((m) => getJson<MonthLog>(logFile(m), {})),
     ])
     const logs = { ...state.logs }
@@ -218,6 +230,7 @@ export async function refresh(): Promise<void> {
     setState({
       products: withPending(PRODUCTS_FILE, p.data) as Product[],
       routines: withPending(ROUTINES_FILE, r.data) as Routine[],
+      settings: withPending(SETTINGS_FILE, st.data) as AppSettings,
       logs,
       loadedMonths: months,
       loaded: true,
@@ -289,6 +302,11 @@ function enqueue(input: NewOp) {
     )
   } else if (op.kind === 'image.put') {
     queue = queue.filter((o) => !(o.kind === 'image.put' && o.path === op.path))
+  } else if (op.kind === 'settings.set') {
+    // 設定是整份覆蓋，前面還沒送的併進來就好
+    const prev = queue.filter((o): o is Extract<Op, { kind: 'settings.set' }> => o.kind === 'settings.set')
+    if (prev.length) op.settings = Object.assign({}, ...prev.map((o) => o.settings), op.settings)
+    queue = queue.filter((o) => o.kind !== 'settings.set')
   }
   const file = fileOf(op)
   setState({ queue: [...queue, op] })
@@ -423,6 +441,10 @@ export function deleteRoutine(routine: Routine) {
   enqueue({ kind: 'routine.delete', routineId: routine.id, msg: `routine: delete ${routine.name}` })
 }
 
+export function setSettings(settings: AppSettings) {
+  enqueue({ kind: 'settings.set', settings, msg: 'settings: update' })
+}
+
 export function putImage(path: string, base64: string) {
   enqueue({ kind: 'image.put', path, base64, msg: `image: ${path}` })
 }
@@ -430,7 +452,7 @@ export function putImage(path: string, base64: string) {
 export function clearLocalData() {
   localStorage.removeItem(CACHE_KEY)
   localStorage.removeItem(QUEUE_KEY)
-  setState({ products: [], routines: [], logs: {}, loadedMonths: [], queue: [], loaded: false, lastError: null })
+  setState({ products: [], routines: [], settings: {}, logs: {}, loadedMonths: [], queue: [], loaded: false, lastError: null })
 }
 
 // ---------- 自動同步時機 ----------

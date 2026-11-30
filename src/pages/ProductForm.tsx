@@ -5,7 +5,7 @@ import { compressImage, savePreview } from '../lib/image'
 import { back, go } from '../lib/route'
 import { findSimilar } from '../lib/similar'
 import { putImage, upsertProduct, useStore } from '../lib/store'
-import { CATEGORIES, CATEGORY_ICON, STATUS_LABEL, type Product, type ProductStatus } from '../lib/types'
+import { CATEGORIES, CATEGORY_ICON, STATUS_LABEL, defaultPao, type Product, type ProductStatus } from '../lib/types'
 
 function blank(): Product {
   return {
@@ -62,6 +62,13 @@ export default function ProductForm({ productId }: { productId?: string }) {
     if (existing && p.id !== existing.id) setP({ ...blank(), ...existing })
   }, [existing, p.id])
 
+  // 新增時開封期限跟著類別／品名帶預設值（自己改過就不再覆蓋）
+  const paoTouched = useRef(false)
+  const paoDefault = defaultPao(p.category, p.name, s.settings)
+  useEffect(() => {
+    if (!productId && !paoTouched.current) setP((x) => (x.pao_months === paoDefault ? x : { ...x, pao_months: paoDefault }))
+  }, [productId, paoDefault])
+
   const similar = isNew ? findSimilar(p, s.products) : []
   const sameCat = s.products.filter((x) => x.category === p.category && x.status !== 'finished')
 
@@ -113,6 +120,8 @@ export default function ProductForm({ productId }: { productId?: string }) {
       size: p.size.trim() || guessSize(p.name),
       source_url: p.source_url.trim(),
     }
+    // 自己改過開封期限、又跟類別預設不同 → 當作照標示填的，之後「套用類別預設」不會蓋掉
+    if (paoTouched.current) next.pao_from_spec = next.pao_months !== paoDefault || undefined
     // 有商品網址、沒有自己上傳照片 → 交給 GitHub Action 抓圖
     const urlChanged = next.source_url !== (existing?.source_url ?? '')
     if (!img && next.source_url) {
@@ -269,10 +278,16 @@ export default function ProductForm({ productId }: { productId?: string }) {
               value={p.pao_months ?? ''}
               onChange={(e) => {
                 const n = e.target.value.replace(/[^\d]/g, '')
+                paoTouched.current = true
                 set('pao_months', n ? Number(n) : null)
               }}
-              placeholder="12"
+              placeholder={String(paoDefault)}
             />
+            {p.pao_months !== paoDefault && (
+              <button type="button" className="mt-1 text-xs text-rose-ink dark:text-rose-300" onClick={() => set('pao_months', paoDefault)}>
+                改回{p.category}預設 {paoDefault} 個月
+              </button>
+            )}
           </Field>
         </div>
         <Field label="商品網址或圖片網址（沒上傳照片時會自動抓圖）">

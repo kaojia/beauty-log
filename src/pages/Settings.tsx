@@ -6,7 +6,8 @@ import { go } from '../lib/route'
 import { SEED_PRODUCTS } from '../lib/seed'
 import { logsCsv, productsCsv, saveCsv } from '../lib/csv'
 import { ymd } from '../lib/date'
-import { clearLocalData, flush, getState, loadAllMonths, refresh, upsertProduct, useStore } from '../lib/store'
+import { CATEGORY_ICON, MASCARA_PAO, PAO_DEFAULT, categoryRank, defaultPao } from '../lib/types'
+import { clearLocalData, flush, getState, loadAllMonths, refresh, setSettings, upsertProduct, useStore } from '../lib/store'
 
 export default function SettingsPage({ firstRun }: { firstRun: boolean }) {
   const s = useStore()
@@ -201,6 +202,8 @@ export default function SettingsPage({ firstRun }: { firstRun: boolean }) {
           </section>
         )}
 
+        {hasToken && s.loaded && <PaoDefaults />}
+
         {hasToken && s.loaded && pendingSeed.length > 0 && (
           <section className="card space-y-3 p-4 text-sm">
             <h2 className="text-base font-bold">匯入現有產品</h2>
@@ -237,5 +240,68 @@ export default function SettingsPage({ firstRun }: { firstRun: boolean }) {
         <p className="text-center text-xs text-stone-400">美妝消耗日曆 · Phase 1</p>
       </div>
     </>
+  )
+}
+
+const MASCARA_KEY = '染眉膏・睫毛膏'
+const MONTH_OPTIONS = [3, 6, 9, 12, 18, 24, 30, 36]
+
+/** 各類別開封期限預設：改了會同步到其他裝置；可一鍵套用到現有產品 */
+function PaoDefaults() {
+  const s = useStore()
+  const [open, setOpen] = useState(false)
+  const [done, setDone] = useState('')
+  const cur = s.settings.pao_defaults ?? {}
+  const rows: [string, number][] = [
+    ...Object.keys(PAO_DEFAULT)
+      .sort((a, b) => categoryRank(a) - categoryRank(b))
+      .map((c) => [c, cur[c] ?? PAO_DEFAULT[c]] as [string, number]),
+    [MASCARA_KEY, cur[MASCARA_KEY] ?? MASCARA_PAO],
+  ]
+  const change = (k: string, v: number) => setSettings({ pao_defaults: { ...cur, [k]: v } })
+
+  // 還沒開封或使用中、不是照商品標示填的、跟預設不同的
+  const outdated = s.products.filter(
+    (p) => p.status !== 'finished' && !p.pao_from_spec && p.pao_months !== defaultPao(p.category, p.name, s.settings),
+  )
+  const apply = () => {
+    for (const p of outdated) upsertProduct({ ...p, pao_months: defaultPao(p.category, p.name, s.settings) }, false)
+    setDone(`已更新 ${outdated.length} 項產品`)
+  }
+
+  return (
+    <section className="card space-y-3 p-4 text-sm">
+      <button className="flex w-full items-center justify-between" onClick={() => setOpen(!open)}>
+        <h2 className="text-base font-bold">開封期限預設</h2>
+        <span className="text-stone-400">{open ? '收起 ▴' : '展開 ▾'}</span>
+      </button>
+      <p className="text-stone-500">新增產品時會依類別自動帶入開封後可用幾個月。品名有「染眉膏」「睫毛膏」的固定用另一個設定。</p>
+      {open && (
+        <ul className="divide-y divide-stone-100 dark:divide-white/10">
+          {rows.map(([k, v]) => (
+            <li key={k} className="flex items-center justify-between py-1.5">
+              <span>
+                {k === MASCARA_KEY ? '🖌️' : (CATEGORY_ICON[k] ?? '📦')} {k}
+              </span>
+              <select className="field w-28 py-1.5 text-sm" value={v} onChange={(e) => change(k, Number(e.target.value))}>
+                {[...new Set([...MONTH_OPTIONS, v])].sort((a, b) => a - b).map((m) => (
+                  <option key={m} value={m}>
+                    {m} 個月
+                  </option>
+                ))}
+              </select>
+            </li>
+          ))}
+        </ul>
+      )}
+      {outdated.length > 0 ? (
+        <button className="btn btn-ghost w-full" onClick={apply}>
+          把 {outdated.length} 項現有產品改成類別預設
+        </button>
+      ) : (
+        <p className="text-xs text-stone-400">{done || '現有產品都已經符合預設（照商品標示填的不會被改）。'}</p>
+      )}
+      <p className="text-xs text-stone-400">照商品包裝或官網標示填的期限會保留；要改單一產品，到產品的編輯頁。</p>
+    </section>
   )
 }
