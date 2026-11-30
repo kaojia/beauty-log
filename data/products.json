@@ -1729,7 +1729,7 @@
     "image": "images/products/p_20261130_s084-67a6bebe.webp",
     "image_status": "done",
     "status": "in_use",
-    "purchased_at": null,
+    "purchased_at": "2026-11-30",
     "opened_at": "2026-11-16",
     "finished_at": null,
     "pao_months": 12,
