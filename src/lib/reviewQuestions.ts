@@ -82,6 +82,38 @@ export function reviewQuestions(category: string): ReviewQuestion[] {
   return [...(BY_CATEGORY[category] ?? []), ...COMMON]
 }
 
+export interface ReviewSummaryRow {
+  q: string
+  /** 由舊到新，每次的回答與日期；相同回答連續出現只留第一次 */
+  history: { date: string; answer: string }[]
+}
+
+/** 把多則心得依題目彙整：每題看最新回答與變化，其他自由文字另外列 */
+export function summarizeReviews(
+  qs: ReviewQuestion[],
+  reviews: { date: string; id: string; text: string }[],
+): { rows: ReviewSummaryRow[]; others: { date: string; text: string }[] } {
+  const known = new Set(qs.map((x) => x.q))
+  const map = new Map<string, ReviewSummaryRow>()
+  const others: { date: string; text: string }[] = []
+  const sorted = [...reviews].sort((a, b) => a.date.localeCompare(b.date) || a.id.localeCompare(b.id))
+  for (const r of sorted) {
+    const free: string[] = []
+    for (const line of r.text.split('\n')) {
+      const m = line.match(/^(.+?)：(.+)$/)
+      if (m && known.has(m[1])) {
+        const row = map.get(m[1]) ?? { q: m[1], history: [] }
+        const last = row.history[row.history.length - 1]
+        if (!last || last.answer !== m[2].trim()) row.history.push({ date: r.date, answer: m[2].trim() })
+        map.set(m[1], row)
+      } else if (line.trim()) free.push(line.trim())
+    }
+    if (free.length) others.push({ date: r.date, text: free.join('\n') })
+  }
+  const rows = qs.map((x) => map.get(x.q)).filter((x): x is ReviewSummaryRow => !!x)
+  return { rows, others }
+}
+
 /** 把每題的選項與補充合成一則文字心得，例如「顯色：剛好，冬天偏乾」 */
 export function composeReview(qs: ReviewQuestion[], picks: Record<string, string>, extras: Record<string, string>, free: string): string {
   const lines = qs
