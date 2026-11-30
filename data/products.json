@@ -2380,8 +2380,8 @@
     "rating": null,
     "reaction": false,
     "notes": "",
-    "image": null,
-    "image_status": "pending"
+    "image": "images/products/p_20261130_s115-39cc7817.webp",
+    "image_status": "done"
   },
   {
     "id": "p_20261130_s116",
@@ -2400,7 +2400,7 @@
     "rating": null,
     "reaction": false,
     "notes": "",
-    "image": null,
-    "image_status": "pending"
+    "image": "images/products/p_20261130_s116-3fd2a3d7.webp",
+    "image_status": "done"
   }
 ]
