@@ -2058,7 +2058,7 @@
     "category": "眉彩",
     "price": null,
     "image": null,
-    "image_status": "pending",
+    "image_status": "failed",
     "status": "in_use",
     "purchased_at": null,
     "opened_at": null,
@@ -2066,7 +2066,8 @@
     "pao_months": 12,
     "barcode": "",
     "rating": null,
-    "reaction": false
+    "reaction": false,
+    "image_error": "HTTP 403"
   },
   {
     "id": "p_20261130_s101",
