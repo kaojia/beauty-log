@@ -3,7 +3,7 @@ import { PageHeader, ProductImage, Sheet, Stars } from '../components/ui'
 import { daysBetween, paoExpiry, ymd } from '../lib/date'
 import { go } from '../lib/route'
 import { deleteProduct, loadAllMonths, upsertProduct, useStore } from '../lib/store'
-import { composeReview, reviewQuestions, summarizeReviews } from '../lib/reviewQuestions'
+import { speechSupported, useSpeech } from '../lib/speech'
 import { RATING_LABEL, STATUS_LABEL, type Product, type Rating } from '../lib/types'
 
 export default function ProductDetail({ productId }: { productId: string }) {
@@ -314,25 +314,17 @@ function FinishSheet({
 /** 使用心得：可以隨時新增一則，依日期由新到舊排列 */
 function Reviews({ product }: { product: Product }) {
   const [text, setText] = useState('')
-  const [picks, setPicks] = useState<Record<string, string>>({})
-  const [extras, setExtras] = useState<Record<string, string>>({})
   const [deleting, setDeleting] = useState<string | null>(null)
-  const qs = useMemo(() => reviewQuestions(product.category), [product.category])
+  const speech = useSpeech((t) => setText((x) => (x && !/\s$/.test(x) ? x + '，' : x) + t.trim()))
   const reviews = [...(product.reviews ?? [])].sort((a, b) => b.date.localeCompare(a.date) || b.id.localeCompare(a.id))
-  const composed = composeReview(qs, picks, extras, text)
-  const summary = useMemo(() => summarizeReviews(qs, product.reviews ?? []), [qs, product.reviews])
-  const md = (d: string) => d.slice(5).replace('-', '/')
 
   const add = () => {
-    if (!composed) return
-    const r = { id: Date.now().toString(36), date: ymd(), text: composed }
-    const rating: Rating | null =
-      picks['會回購嗎'] === '會' ? 'repurchase' : picks['會回購嗎'] === '還好' ? 'ok' : picks['會回購嗎'] === '不會' ? 'never_again' : product.rating
-    const reaction = product.reaction || picks['刺激'] === '有'
-    upsertProduct({ ...product, rating, reaction, reviews: [...(product.reviews ?? []), r] }, false)
+    if (speech.listening) speech.stop()
+    const t = text.trim()
+    if (!t) return
+    const r = { id: Date.now().toString(36), date: ymd(), text: t }
+    upsertProduct({ ...product, reviews: [...(product.reviews ?? []), r] }, false)
     setText('')
-    setPicks({})
-    setExtras({})
   }
 
   const remove = (id: string) => {
@@ -343,83 +335,25 @@ function Reviews({ product }: { product: Product }) {
   return (
     <section className="card space-y-3 p-4">
       <h3 className="font-bold">使用心得</h3>
-      {reviews.length > 0 && (summary.rows.length > 0 || summary.others.length > 0) && (
-        <div className="rounded-xl bg-rose-ink/5 p-3 text-sm dark:bg-white/5">
-          <div className="mb-2 text-xs font-semibold text-rose-ink dark:text-rose-300">
-            心得總結（{reviews.length} 則）
-          </div>
-          <dl className="space-y-1.5">
-            {summary.rows.map(({ q, history }) => {
-              const now = history[history.length - 1]
-              const before = history.slice(0, -1)
-              return (
-                <div key={q} className="flex gap-3">
-                  <dt className="w-20 shrink-0 text-stone-400">{q}</dt>
-                  <dd className="min-w-0 flex-1 break-words">
-                    {now.answer}
-                    {before.length > 0 && (
-                      <span className="block text-xs text-stone-400">
-                        之前：{before.map((h) => `${h.answer}（${md(h.date)}）`).join(' → ')}
-                      </span>
-                    )}
-                  </dd>
-                </div>
-              )
-            })}
-          </dl>
-          {summary.others.length > 0 && (
-            <ul className="mt-2 space-y-1 border-t border-stone-200/70 pt-2 dark:border-white/10">
-              {summary.others.map((o, i) => (
-                <li key={i} className="whitespace-pre-wrap break-words">
-                  <span className="mr-2 text-xs text-stone-400">{md(o.date)}</span>
-                  {o.text}
-                </li>
-              ))}
-            </ul>
-          )}
-        </div>
+      <textarea
+        className="field min-h-24 text-sm"
+        placeholder={speechSupported ? '質地、妝效、膚況變化、會不會回購…（也可以按麥克風用講的）' : '質地、妝效、膚況變化、會不會回購…'}
+        value={text}
+        onChange={(e) => setText(e.target.value)}
+      />
+      {speech.listening && (
+        <p className="text-sm text-stone-500">
+          <span className="mr-1 inline-block h-2 w-2 animate-pulse rounded-full bg-red-500" />
+          聆聽中…{speech.interim && <span className="text-stone-400">{speech.interim}</span>}
+        </p>
       )}
-      <p className="text-xs text-stone-400">照著問題點選，想補充的再打字，空著的題目不會記進去。</p>
-      <div className="space-y-3">
-        {qs.map(({ q, options, placeholder }) => (
-          <div key={q} className="text-sm">
-            <div className="mb-1 text-stone-500">{q}</div>
-            {options && (
-              <div className="mb-1.5 flex flex-wrap gap-1.5">
-                {options.map((o) => {
-                  const on = picks[q] === o
-                  return (
-                    <button
-                      key={o}
-                      type="button"
-                      aria-pressed={on}
-                      onClick={() => setPicks((m) => ({ ...m, [q]: on ? '' : o }))}
-                      className={`rounded-full border px-3 py-1 text-sm ${
-                        on
-                          ? 'border-rose-ink bg-rose-ink text-white dark:border-rose-300 dark:bg-rose-300 dark:text-stone-900'
-                          : 'border-stone-200 dark:border-white/15'
-                      }`}
-                    >
-                      {o}
-                    </button>
-                  )
-                })}
-              </div>
-            )}
-            <input
-              className="field py-1.5 text-sm"
-              placeholder={placeholder ?? '補充（可略過）'}
-              value={extras[q] ?? ''}
-              onChange={(e) => setExtras((m) => ({ ...m, [q]: e.target.value }))}
-            />
-          </div>
-        ))}
-        <label className="block text-sm">
-          <span className="mb-1 block text-stone-500">其他想法</span>
-          <textarea className="field min-h-16 text-sm" value={text} onChange={(e) => setText(e.target.value)} />
-        </label>
-      </div>
-      <button className="btn btn-primary w-full" onClick={add} disabled={!composed}>
+      {speech.error && <p className="text-xs text-red-500">{speech.error}</p>}
+      {speechSupported && (
+        <button type="button" className={`btn w-full ${speech.listening ? 'btn-danger' : 'btn-ghost'}`} onClick={speech.toggle}>
+          {speech.listening ? '⏹ 停止語音' : '🎙️ 用講的'}
+        </button>
+      )}
+      <button className="btn btn-primary w-full" onClick={add} disabled={!text.trim()}>
         新增心得
       </button>
       {reviews.length > 0 && (
