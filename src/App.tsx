@@ -10,6 +10,8 @@ import ProductsPage from './pages/Products'
 import SettingsPage from './pages/Settings'
 import StatsPage from './pages/Stats'
 import TodayPage from './pages/Today'
+import { RoutineEditor, RoutinesPage } from './pages/Routines'
+import SearchPage from './pages/Search'
 
 export default function App() {
   const route = useRoute()
@@ -28,6 +30,9 @@ export default function App() {
   else if (section === 'products' && id) page = <ProductDetail productId={id} />
   else if (section === 'products') page = <ProductsPage />
   else if (section === 'stats') page = <StatsPage />
+  else if (section === 'routines' && id) page = <RoutineEditor key={id} routineId={id} />
+  else if (section === 'routines') page = <RoutinesPage />
+  else if (section === 'search') page = <SearchPage />
   else page = <TodayPage />
 
   return (

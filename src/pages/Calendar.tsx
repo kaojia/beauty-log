@@ -90,7 +90,7 @@ export default function CalendarPage() {
           </button>
         </div>
 
-        {/* 類別篩選：選了類別，每天只顯示該類別用的那一樣產品 */}
+        {/* 類別篩選：選了類別，每天只顯示該類別用的產品 */}
         <div className="-mx-4 flex gap-2 overflow-x-auto px-4 pb-1 [scrollbar-width:none]">
           {['', ...categories].map((c) => (
             <button
@@ -145,16 +145,24 @@ export default function CalendarPage() {
                     {Number(date.slice(8))}
                   </span>
                   {cat ? (
-                    // 單一類別：一天一樣，放大顯示
+                    // 單一類別：通常一天一樣，放大顯示；同類別用了兩樣就左右各半
                     ids.length > 0 && (
                       <div className="relative mt-auto">
-                        <ProductImage
-                          product={byId.get(filter && hit ? filter : ids[0])}
-                          className="aspect-square w-full rounded-md"
-                        />
-                        {ids.length > 1 && (
+                        {ids.length >= 2 && !(filter && hit) ? (
+                          <div className="grid aspect-square w-full grid-cols-2 gap-px overflow-hidden rounded-md">
+                            {ids.slice(0, 2).map((id) => (
+                              <ProductImage key={id} product={byId.get(id)} className="h-full w-full" />
+                            ))}
+                          </div>
+                        ) : (
+                          <ProductImage
+                            product={byId.get(filter && hit ? filter : ids[0])}
+                            className="aspect-square w-full rounded-md"
+                          />
+                        )}
+                        {ids.length > 2 && (
                           <span className="absolute -right-0.5 -top-1 rounded-full bg-stone-700 px-1 text-[9px] font-bold text-white">
-                            +{ids.length - 1}
+                            +{ids.length - 2}
                           </span>
                         )}
                       </div>

@@ -109,7 +109,14 @@ export default function ProductsPage() {
 
   return (
     <>
-      <PageHeader title="產品庫" />
+      <PageHeader
+        title="產品庫"
+        left={
+          <button className="text-lg" onClick={() => go('/search')} aria-label="購物前查詢">
+            🔍
+          </button>
+        }
+      />
       <div className="space-y-3 px-4">
         <div className="seg">
           {TABS.map((t) => (

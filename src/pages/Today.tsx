@@ -1,9 +1,9 @@
 import { useEffect, useMemo, useState } from 'react'
-import { Empty, PageHeader, ProductImage } from '../components/ui'
+import { Empty, PageHeader, ProductImage, Sheet } from '../components/ui'
 import { addDays, defaultSlot, monthOf, prettyDate, ymd } from '../lib/date'
 import { go, useRoute } from '../lib/route'
 import { loadMonth, setLog, setRoutine, useStore } from '../lib/store'
-import { CATEGORY_ICON, SLOT_LABEL, categoryRank, type Product, type Slot } from '../lib/types'
+import { CATEGORY_ICON, SLOT_LABEL, categoryRank, type Product, type Routine, type Slot } from '../lib/types'
 
 // 輪流用、支數多的類別預設收合，只顯示已勾選的；收合狀態記在這台裝置
 const COLLAPSE_KEY = 'bl:today-collapsed'
@@ -43,7 +43,9 @@ export default function TodayPage() {
 
   const month = monthOf(date)
   const checked = s.logs[month]?.[date]?.[slot] ?? []
-  const routine = s.routines.find((r) => r.slot === slot)
+  const routines = s.routines.filter((r) => r.slot === slot)
+  const [sheet, setSheet] = useState<null | 'apply' | 'save'>(null)
+  const [newName, setNewName] = useState('')
 
   // 顯示使用中的產品；過去日期如果有記錄到已經不是使用中的產品，也一起列出
   const items = useMemo(() => {
@@ -85,19 +87,22 @@ export default function TodayPage() {
     setTimeout(() => setToast(''), 1800)
   }
 
-  const applyRoutine = () => {
-    if (!routine) return
+  const applyRoutine = (routine: Routine) => {
     const valid = routine.product_ids.filter((id) => s.products.some((p) => p.id === id))
     const next = Array.from(new Set([...checked, ...valid]))
     setLog(date, slot, next)
+    setSheet(null)
     flash(`已套用${routine.name}`)
   }
 
-  const saveRoutine = () => {
-    const r = routine ?? { id: slot === 'AM' ? 'r_am' : 'r_pm', name: slot === 'AM' ? '早晨流程' : '晚間流程', slot, product_ids: [] }
+  // 存成流程：覆蓋既有的，或取名存成新的一組
+  const saveRoutine = (r: Routine) => {
     setRoutine({ ...r, product_ids: checked })
-    flash(`已把目前勾選存成${r.name}`)
+    setSheet(null)
+    setNewName('')
+    flash(`已把目前勾選存成「${r.name}」`)
   }
+  const applicable = routines.filter((r) => r.product_ids.length > 0)
 
   const isToday = date === today
 
@@ -251,16 +256,70 @@ export default function TodayPage() {
       {items.length > 0 && (
         <div className="fixed inset-x-0 bottom-[calc(4.25rem+env(safe-area-inset-bottom))] z-20">
           <div className="mx-auto flex max-w-md gap-2 px-4">
-            <button className="btn btn-primary flex-1 py-3" onClick={applyRoutine} disabled={!routine?.product_ids.length}>
-              套用{routine?.name ?? (slot === 'AM' ? '早晨流程' : '晚間流程')}
+            <button
+              className="btn btn-primary min-w-0 flex-1 truncate py-3"
+              onClick={() => (applicable.length === 1 ? applyRoutine(applicable[0]) : applicable.length ? setSheet('apply') : go('/routines'))}
+            >
+              {applicable.length === 1 ? `套用「${applicable[0].name}」` : applicable.length ? '套用流程 ▾' : '設定流程'}
             </button>
-            <button className="btn btn-ghost py-3 shadow-sm" onClick={saveRoutine} disabled={!checked.length}>
+            <button className="btn btn-ghost py-3 shadow-sm" onClick={() => setSheet('save')} disabled={!checked.length}>
               存成流程
             </button>
           </div>
         </div>
       )}
       {items.length > 0 && <div className="h-16" />}
+
+      <Sheet open={sheet === 'apply'} onClose={() => setSheet(null)} title={`套用${SLOT_LABEL[slot]}流程`}>
+        <div className="space-y-2">
+          {applicable.map((r) => (
+            <button key={r.id} onClick={() => applyRoutine(r)} className="card flex w-full items-center justify-between p-3 text-left">
+              <span className="font-semibold">{r.name}</span>
+              <span className="text-xs text-stone-400">{r.product_ids.length} 樣</span>
+            </button>
+          ))}
+          <button className="w-full py-2 text-sm text-stone-400" onClick={() => go('/routines')}>
+            管理流程 ›
+          </button>
+        </div>
+      </Sheet>
+
+      <Sheet open={sheet === 'save'} onClose={() => setSheet(null)} title={`把目前勾選的 ${checked.length} 樣存成流程`}>
+        <div className="space-y-3">
+          {routines.length > 0 && (
+            <div className="space-y-2">
+              <p className="text-xs text-stone-400">覆蓋現有的流程</p>
+              {routines.map((r) => (
+                <button key={r.id} onClick={() => saveRoutine(r)} className="card flex w-full items-center justify-between p-3 text-left">
+                  <span className="font-semibold">{r.name}</span>
+                  <span className="text-xs text-stone-400">目前 {r.product_ids.length} 樣 → {checked.length} 樣</span>
+                </button>
+              ))}
+            </div>
+          )}
+          <div className="space-y-2">
+            <p className="text-xs text-stone-400">或存成新的一組</p>
+            <div className="flex gap-2">
+              <input
+                className="field flex-1"
+                value={newName}
+                placeholder={slot === 'AM' ? '例如：上班妝' : '例如：敷面膜日'}
+                onChange={(e) => setNewName(e.target.value)}
+              />
+              <button
+                className="btn btn-primary"
+                disabled={!newName.trim()}
+                onClick={() => saveRoutine({ id: `r_${Date.now().toString(36)}`, name: newName.trim(), slot, product_ids: [] })}
+              >
+                新增
+              </button>
+            </div>
+          </div>
+          <button className="w-full py-2 text-sm text-stone-400" onClick={() => go('/routines')}>
+            管理流程 ›
+          </button>
+        </div>
+      </Sheet>
 
       {toast && (
         <div className="fixed inset-x-0 top-20 z-50 flex justify-center">

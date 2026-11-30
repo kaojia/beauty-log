@@ -31,6 +31,7 @@ export type Op =
   | (OpBase & { kind: 'product.upsert'; product: Product })
   | (OpBase & { kind: 'product.delete'; productId: string })
   | (OpBase & { kind: 'routine.set'; routine: Routine })
+  | (OpBase & { kind: 'routine.delete'; routineId: string })
   | (OpBase & { kind: 'image.put'; path: string; base64: string })
 
 export const PRODUCTS_FILE = 'data/products.json'
@@ -45,6 +46,7 @@ function fileOf(op: Op): string {
     case 'product.delete':
       return PRODUCTS_FILE
     case 'routine.set':
+    case 'routine.delete':
       return ROUTINES_FILE
     case 'image.put':
       return op.path
@@ -80,6 +82,8 @@ function applyOp(data: unknown, op: Op): unknown {
       else list.push(op.routine)
       return list
     }
+    case 'routine.delete':
+      return (data as Routine[]).filter((r) => r.id !== op.routineId)
     case 'image.put':
       return data
   }
@@ -278,8 +282,11 @@ function enqueue(input: NewOp) {
     const prev = queue.find((o) => o.kind === 'product.upsert' && o.product.id === op.product.id)
     if (prev && prev.msg.startsWith('product: add')) op.msg = prev.msg
     queue = queue.filter((o) => !(o.kind === 'product.upsert' && o.product.id === op.product.id))
-  } else if (op.kind === 'routine.set') {
-    queue = queue.filter((o) => !(o.kind === 'routine.set' && o.routine.id === op.routine.id))
+  } else if (op.kind === 'routine.set' || op.kind === 'routine.delete') {
+    const rid = op.kind === 'routine.set' ? op.routine.id : op.routineId
+    queue = queue.filter(
+      (o) => !((o.kind === 'routine.set' && o.routine.id === rid) || (o.kind === 'routine.delete' && o.routineId === rid)),
+    )
   } else if (op.kind === 'image.put') {
     queue = queue.filter((o) => !(o.kind === 'image.put' && o.path === op.path))
   }
@@ -410,6 +417,10 @@ export function deleteProduct(product: Product) {
 
 export function setRoutine(routine: Routine) {
   enqueue({ kind: 'routine.set', routine, msg: `routine: update ${routine.name}` })
+}
+
+export function deleteRoutine(routine: Routine) {
+  enqueue({ kind: 'routine.delete', routineId: routine.id, msg: `routine: delete ${routine.name}` })
 }
 
 export function putImage(path: string, base64: string) {

@@ -3,8 +3,9 @@ import { PageHeader, ProductImage } from '../components/ui'
 import { guessSize, newProductId, ymd } from '../lib/date'
 import { compressImage, savePreview } from '../lib/image'
 import { back, go } from '../lib/route'
+import { findSimilar } from '../lib/similar'
 import { putImage, upsertProduct, useStore } from '../lib/store'
-import { CATEGORIES, STATUS_LABEL, type Product, type ProductStatus } from '../lib/types'
+import { CATEGORIES, CATEGORY_ICON, STATUS_LABEL, type Product, type ProductStatus } from '../lib/types'
 
 function blank(): Product {
   return {
@@ -60,6 +61,9 @@ export default function ProductForm({ productId }: { productId?: string }) {
   useEffect(() => {
     if (existing && p.id !== existing.id) setP({ ...blank(), ...existing })
   }, [existing, p.id])
+
+  const similar = isNew ? findSimilar(p, s.products) : []
+  const sameCat = s.products.filter((x) => x.category === p.category && x.status !== 'finished')
 
   if (productId && !existing) {
     return (
@@ -193,6 +197,30 @@ export default function ProductForm({ productId }: { productId?: string }) {
               ))}
             </select>
           </Field>
+          {isNew && similar.length > 0 && (
+            // 防重複：新增時發現手上已經有很像的產品
+            <div className="col-span-2 space-y-1.5 rounded-2xl bg-amber-50 p-3 text-sm ring-1 ring-amber-200 dark:bg-amber-900/20 dark:ring-amber-700/40">
+              <p className="font-semibold text-amber-800 dark:text-amber-300">⚠️ 手上已經有類似的產品</p>
+              {similar.slice(0, 3).map((x) => (
+                <a key={x.id} href={`#/products/${x.id}`} className="flex items-center gap-2">
+                  <ProductImage product={x} className="h-9 w-9 shrink-0 rounded-lg" />
+                  <span className="min-w-0 flex-1 truncate text-xs">
+                    {x.brand} {x.name}
+                  </span>
+                  <span className="shrink-0 text-xs font-semibold text-amber-700 dark:text-amber-300">
+                    {x.status === 'finished' ? (x.discarded ? '丟掉了' : '用完了') : STATUS_LABEL[x.status]}
+                    {x.reaction ? '・⚠️不舒服' : ''}
+                  </span>
+                </a>
+              ))}
+              {sameCat.length > 0 && (
+                <p className="text-xs text-amber-700/80 dark:text-amber-300/80">
+                  {CATEGORY_ICON[p.category] ?? '📦'} {p.category}目前使用中 {sameCat.filter((x) => x.status === 'in_use').length}、囤貨{' '}
+                  {sameCat.filter((x) => x.status === 'stock').length}
+                </p>
+              )}
+            </div>
+          )}
           <Field label="容量">
             <input className="field" value={p.size} onChange={(e) => set('size', e.target.value)} placeholder="40ml" />
           </Field>

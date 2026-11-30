@@ -4,10 +4,13 @@ import { clearToken, loadConfig, saveConfig } from '../lib/config'
 import { checkConnection, createDataBranch, type ConnectionInfo } from '../lib/github'
 import { go } from '../lib/route'
 import { SEED_PRODUCTS } from '../lib/seed'
-import { clearLocalData, flush, refresh, upsertProduct, useStore } from '../lib/store'
+import { logsCsv, productsCsv, saveCsv } from '../lib/csv'
+import { ymd } from '../lib/date'
+import { clearLocalData, flush, getState, loadAllMonths, refresh, upsertProduct, useStore } from '../lib/store'
 
 export default function SettingsPage({ firstRun }: { firstRun: boolean }) {
   const s = useStore()
+  const [exporting, setExporting] = useState(false)
   const initial = loadConfig()
   const [owner, setOwner] = useState(initial.owner)
   const [repo, setRepo] = useState(initial.repo)
@@ -158,6 +161,41 @@ export default function SettingsPage({ firstRun }: { firstRun: boolean }) {
               </button>
               <button className="btn btn-ghost flex-1" onClick={() => void refresh()} disabled={s.loading}>
                 {s.loading ? '讀取中…' : '重新讀取'}
+              </button>
+            </div>
+          </section>
+        )}
+
+        {hasToken && s.loaded && (
+          <section className="card space-y-3 p-4 text-sm">
+            <h2 className="text-base font-bold">流程與匯出</h2>
+            <button className="btn btn-ghost w-full justify-between" onClick={() => go('/routines')}>
+              <span>🧴 流程管理</span>
+              <span className="text-stone-400">{s.routines.length} 組 ›</span>
+            </button>
+            <p className="text-stone-500">匯出成 CSV，可以用 Excel、Numbers 或 Google 試算表打開，也可以當備份。</p>
+            <div className="flex gap-2">
+              <button
+                className="btn btn-ghost flex-1"
+                onClick={() => void saveCsv(`美妝產品_${ymd()}.csv`, productsCsv(s.products))}
+              >
+                產品（{s.products.length}）
+              </button>
+              <button
+                className="btn btn-ghost flex-1"
+                disabled={exporting}
+                onClick={async () => {
+                  setExporting(true)
+                  try {
+                    await loadAllMonths()
+                    const st = getState()
+                    await saveCsv(`打卡紀錄_${ymd()}.csv`, logsCsv(st.logs, st.products))
+                  } finally {
+                    setExporting(false)
+                  }
+                }}
+              >
+                {exporting ? '讀取中…' : '打卡紀錄'}
               </button>
             </div>
           </section>
