@@ -2380,8 +2380,8 @@
     "rating": null,
     "reaction": false,
     "notes": "舊款，已停產",
-    "image": null,
-    "image_status": "pending"
+    "image": "images/products/p_20261130_s115-d954baf2.webp",
+    "image_status": "done"
   },
   {
     "id": "p_20261130_s116",
@@ -2400,7 +2400,7 @@
     "rating": null,
     "reaction": false,
     "notes": "舊款，已停產",
-    "image": null,
-    "image_status": "pending"
+    "image": "images/products/p_20261130_s116-2c6538c0.webp",
+    "image_status": "done"
   }
 ]
