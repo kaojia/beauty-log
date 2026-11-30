@@ -314,6 +314,8 @@ function FinishSheet({
 function Reviews({ product }: { product: Product }) {
   const [text, setText] = useState('')
   const [deleting, setDeleting] = useState<string | null>(null)
+  const [editing, setEditing] = useState<string | null>(null)
+  const [draft, setDraft] = useState('')
   const reviews = [...(product.reviews ?? [])].sort((a, b) => b.date.localeCompare(a.date) || b.id.localeCompare(a.id))
 
   const add = () => {
@@ -322,6 +324,19 @@ function Reviews({ product }: { product: Product }) {
     const r = { id: Date.now().toString(36), date: ymd(), text: t }
     upsertProduct({ ...product, reviews: [...(product.reviews ?? []), r] }, false)
     setText('')
+  }
+
+  const startEdit = (id: string, t: string) => {
+    setDeleting(null)
+    setEditing(id)
+    setDraft(t)
+  }
+
+  const saveEdit = () => {
+    const t = draft.trim()
+    if (!editing || !t) return
+    upsertProduct({ ...product, reviews: (product.reviews ?? []).map((r) => (r.id === editing ? { ...r, text: t } : r)) }, false)
+    setEditing(null)
   }
 
   const remove = (id: string) => {
@@ -357,11 +372,28 @@ function Reviews({ product }: { product: Product }) {
                       確定刪除
                     </button>
                   </span>
-                ) : (
-                  <button onClick={() => setDeleting(r.id)}>刪除</button>
+                ) : editing === r.id ? null : (
+                  <span className="flex gap-3">
+                    <button onClick={() => startEdit(r.id, r.text)}>編輯</button>
+                    <button onClick={() => setDeleting(r.id)}>刪除</button>
+                  </span>
                 )}
               </div>
-              <p className="whitespace-pre-wrap break-words text-sm leading-relaxed">{r.text}</p>
+              {editing === r.id ? (
+                <div className="space-y-2">
+                  <textarea className="field min-h-24 text-sm" value={draft} onChange={(e) => setDraft(e.target.value)} autoFocus />
+                  <div className="flex gap-2">
+                    <button className="btn btn-ghost flex-1" onClick={() => setEditing(null)}>
+                      取消
+                    </button>
+                    <button className="btn btn-primary flex-1" onClick={saveEdit} disabled={!draft.trim()}>
+                      儲存
+                    </button>
+                  </div>
+                </div>
+              ) : (
+                <p className="whitespace-pre-wrap break-words text-sm leading-relaxed">{r.text}</p>
+              )}
             </li>
           ))}
         </ul>
