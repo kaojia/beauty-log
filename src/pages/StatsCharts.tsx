@@ -30,7 +30,9 @@ function Section({ title, hint, children }: { title: string; hint?: string; chil
 
 /* ---------- 1. 打卡熱力圖 ---------- */
 
-const HEAT = ['bg-stone-100 dark:bg-white/5', 'bg-rose-100 dark:bg-rose-900/50', 'bg-rose-200 dark:bg-rose-800/70', 'bg-rose-300 dark:bg-rose-700', 'bg-rose-500 dark:bg-rose-500']
+// 三種狀態：沒打卡、只打了早上或晚上、早晚都有
+const HEAT = ['bg-stone-100 dark:bg-white/5', 'bg-rose-200 dark:bg-rose-800/70', 'bg-rose-500 dark:bg-rose-500']
+const HEAT_LABEL = ['沒打卡', '早或晚', '早晚都有']
 
 function monthLabel(cols: string[][], i: number) {
   const hasFirst = (c?: string[]) => c?.find((d) => d.endsWith('-01'))
@@ -45,12 +47,10 @@ export function Heatmap({ flat, today }: { flat: Flat; today: string }) {
   // 從「這週日往前 WEEKS 週」開始，一欄一週（日→六）
   const start = addDays(today, -parseYmd(today).getDay() - (WEEKS - 1) * 7)
   const cols = Array.from({ length: WEEKS }, (_, w) => Array.from({ length: 7 }, (_, d) => addDays(start, w * 7 + d)))
+  // 有打卡的時段數：0、1、2
   const level = (d: string) => {
     const v = flat[d]
-    if (!v) return 0
-    const n = (v.AM.length ? 1 : 0) + (v.PM.length ? 1 : 0) // 早晚各算一次
-    const items = v.AM.length + v.PM.length
-    return n === 0 ? 0 : n === 1 ? (items >= 4 ? 2 : 1) : items >= 8 ? 4 : 3
+    return v ? (v.AM.length ? 1 : 0) + (v.PM.length ? 1 : 0) : 0
   }
   const last30 = Array.from({ length: 30 }, (_, i) => addDays(today, -i))
   const am = last30.filter((d) => flat[d]?.AM.length).length
@@ -78,12 +78,13 @@ export function Heatmap({ flat, today }: { flat: Flat; today: string }) {
             </div>
           ))}
         </div>
-        <div className="mt-2 flex items-center justify-end gap-1 text-[10px] text-stone-400">
-          沒打卡
+        <div className="mt-2 flex items-center justify-end gap-3 text-[10px] text-stone-400">
           {HEAT.map((c, i) => (
-            <span key={i} className={`h-2.5 w-2.5 rounded-[2px] ${c}`} />
+            <span key={i} className="flex items-center gap-1">
+              <span className={`h-2.5 w-2.5 rounded-[2px] ${c}`} />
+              {HEAT_LABEL[i]}
+            </span>
           ))}
-          早晚都有
         </div>
       </div>
     </Section>
