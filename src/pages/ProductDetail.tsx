@@ -3,7 +3,6 @@ import { PageHeader, ProductImage, Sheet, Stars } from '../components/ui'
 import { daysBetween, paoExpiry, ymd } from '../lib/date'
 import { go } from '../lib/route'
 import { deleteProduct, loadAllMonths, upsertProduct, useStore } from '../lib/store'
-import { speechSupported, useSpeech } from '../lib/speech'
 import { RATING_LABEL, STATUS_LABEL, type Product, type Rating } from '../lib/types'
 
 export default function ProductDetail({ productId }: { productId: string }) {
@@ -315,11 +314,9 @@ function FinishSheet({
 function Reviews({ product }: { product: Product }) {
   const [text, setText] = useState('')
   const [deleting, setDeleting] = useState<string | null>(null)
-  const speech = useSpeech((t) => setText((x) => (x && !/\s$/.test(x) ? x + '，' : x) + t.trim()))
   const reviews = [...(product.reviews ?? [])].sort((a, b) => b.date.localeCompare(a.date) || b.id.localeCompare(a.id))
 
   const add = () => {
-    if (speech.listening) speech.stop()
     const t = text.trim()
     if (!t) return
     const r = { id: Date.now().toString(36), date: ymd(), text: t }
@@ -337,22 +334,10 @@ function Reviews({ product }: { product: Product }) {
       <h3 className="font-bold">使用心得</h3>
       <textarea
         className="field min-h-24 text-sm"
-        placeholder={speechSupported ? '質地、妝效、膚況變化、會不會回購…（也可以按麥克風用講的）' : '質地、妝效、膚況變化、會不會回購…'}
+        placeholder="質地、妝效、膚況變化、會不會回購…"
         value={text}
         onChange={(e) => setText(e.target.value)}
       />
-      {speech.listening && (
-        <p className="text-sm text-stone-500">
-          <span className="mr-1 inline-block h-2 w-2 animate-pulse rounded-full bg-red-500" />
-          聆聽中…{speech.interim && <span className="text-stone-400">{speech.interim}</span>}
-        </p>
-      )}
-      {speech.error && <p className="text-xs text-red-500">{speech.error}</p>}
-      {speechSupported && (
-        <button type="button" className={`btn w-full ${speech.listening ? 'btn-danger' : 'btn-ghost'}`} onClick={speech.toggle}>
-          {speech.listening ? '⏹ 停止語音' : '🎙️ 用講的'}
-        </button>
-      )}
       <button className="btn btn-primary w-full" onClick={add} disabled={!text.trim()}>
         新增心得
       </button>
