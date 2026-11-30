@@ -1737,7 +1737,14 @@
     "rating": "repurchase",
     "reaction": false,
     "notes": "小樣",
-    "stars": 4
+    "stars": 4,
+    "reviews": [
+      {
+        "id": "mx3ftqim",
+        "date": "2026-11-30",
+        "text": "有奇異果味，使用感很綿密"
+      }
+    ]
   },
   {
     "id": "p_20261130_s085",
