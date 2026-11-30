@@ -1134,7 +1134,14 @@
     "rating": null,
     "reaction": false,
     "notes": "",
-    "image_base": "images/products/p_20261129_s056-95730768.webp"
+    "image_base": "images/products/p_20261129_s056-95730768.webp",
+    "reviews": [
+      {
+        "id": "mx2m7jx0",
+        "date": "2026-11-30",
+        "text": "不會誇張，但仍能形成水光感的唇釉，顏色恰到好處的低飽和粉色，適合日常通勤"
+      }
+    ]
   },
   {
     "id": "p_20261129_s057",
