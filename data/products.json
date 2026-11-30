@@ -231,7 +231,8 @@
     "name": "BB Derma Cover 淡斑膏 SPF50+ 40g",
     "category": "底妝",
     "image_url": "https://cdn-image.oliveyoung.com/catalog/product/GA261145391/option/1db194e26c55461c8e53576e1d432d4b.jpg",
-    "stars": 2
+    "stars": 2,
+    "pao_from_spec": true
   },
   {
     "id": "p_20261129_s012",
@@ -607,12 +608,13 @@
     "purchased_at": "2026-11-09",
     "opened_at": null,
     "finished_at": null,
-    "pao_months": 12,
+    "pao_months": 18,
     "barcode": "",
     "rating": null,
     "reaction": false,
     "notes": "",
-    "image_url": "https://cdn-image.oliveyoung.com/catalog/product/GA261145171/option/9107097247760433177.jpg"
+    "image_url": "https://cdn-image.oliveyoung.com/catalog/product/GA261145171/option/9107097247760433177.jpg",
+    "pao_from_spec": true
   },
   {
     "id": "p_20261129_s030",
@@ -633,7 +635,8 @@
     "rating": null,
     "reaction": false,
     "notes": "",
-    "stars": 3
+    "stars": 3,
+    "pao_from_spec": true
   },
   {
     "id": "p_20261129_s031",
@@ -673,7 +676,8 @@
     "barcode": "",
     "rating": null,
     "reaction": false,
-    "notes": ""
+    "notes": "",
+    "pao_from_spec": true
   },
   {
     "id": "p_20261129_s033",
@@ -689,12 +693,13 @@
     "purchased_at": null,
     "opened_at": "2026-11-25",
     "finished_at": null,
-    "pao_months": 12,
+    "pao_months": 18,
     "barcode": "",
     "rating": null,
     "reaction": false,
     "notes": "開封日約 11/25",
-    "image_base": "images/products/p_20261129_s033-2655fc00.webp"
+    "image_base": "images/products/p_20261129_s033-2655fc00.webp",
+    "pao_from_spec": true
   },
   {
     "id": "p_20261129_s034",
@@ -710,12 +715,13 @@
     "purchased_at": null,
     "opened_at": "2026-11-25",
     "finished_at": null,
-    "pao_months": 12,
+    "pao_months": 18,
     "barcode": "",
     "rating": null,
     "reaction": false,
     "notes": "開封日約 11/25",
-    "image_base": "images/products/p_20261129_s034-b4ae7116.webp"
+    "image_base": "images/products/p_20261129_s034-b4ae7116.webp",
+    "pao_from_spec": true
   },
   {
     "id": "p_20261129_s035",
@@ -731,12 +737,13 @@
     "purchased_at": null,
     "opened_at": "2026-11-25",
     "finished_at": null,
-    "pao_months": 12,
+    "pao_months": 18,
     "barcode": "",
     "rating": null,
     "reaction": false,
     "notes": "開封日約 11/25",
-    "image_base": "images/products/p_20261129_s035-0f379b28.webp"
+    "image_base": "images/products/p_20261129_s035-0f379b28.webp",
+    "pao_from_spec": true
   },
   {
     "id": "p_20261129_s036",
@@ -756,7 +763,8 @@
     "barcode": "",
     "rating": null,
     "reaction": false,
-    "notes": ""
+    "notes": "",
+    "pao_from_spec": true
   },
   {
     "id": "p_20261129_s037",
@@ -776,7 +784,8 @@
     "barcode": "",
     "rating": null,
     "reaction": false,
-    "notes": ""
+    "notes": "",
+    "pao_from_spec": true
   },
   {
     "id": "p_20261129_s038",
@@ -792,13 +801,14 @@
     "purchased_at": "2026-11-29",
     "opened_at": null,
     "finished_at": null,
-    "pao_months": 12,
+    "pao_months": 24,
     "barcode": "",
     "rating": null,
     "reaction": false,
     "notes": "",
     "image_url": "https://i.ebayimg.com/images/g/RCMAAeSwjZxqde4m/s-l1600.jpg",
-    "image_base": "images/products/p_20261129_s038-d23ee233.webp"
+    "image_base": "images/products/p_20261129_s038-d23ee233.webp",
+    "pao_from_spec": true
   },
   {
     "id": "p_20261129_s039",
@@ -819,7 +829,8 @@
     "rating": null,
     "reaction": false,
     "notes": "",
-    "image_base": "images/products/p_20261129_s039-06b9151e.webp"
+    "image_base": "images/products/p_20261129_s039-06b9151e.webp",
+    "pao_from_spec": true
   },
   {
     "id": "p_20261129_s040",
@@ -840,7 +851,8 @@
     "rating": null,
     "reaction": false,
     "notes": "",
-    "image_base": "images/products/p_20261129_s040-20908b40.webp"
+    "image_base": "images/products/p_20261129_s040-20908b40.webp",
+    "pao_from_spec": true
   },
   {
     "id": "p_20261129_s041",
@@ -861,7 +873,8 @@
     "rating": null,
     "reaction": false,
     "notes": "",
-    "image_base": "images/products/p_20261129_s041-b344e6ab.webp"
+    "image_base": "images/products/p_20261129_s041-b344e6ab.webp",
+    "pao_from_spec": true
   },
   {
     "id": "p_20261129_s042",
@@ -877,12 +890,13 @@
     "purchased_at": "2026-11-29",
     "opened_at": null,
     "finished_at": null,
-    "pao_months": 12,
+    "pao_months": 18,
     "barcode": "",
     "rating": null,
     "reaction": false,
     "notes": "",
-    "image_base": "images/products/p_20261129_s042-base-f26eac2f.webp"
+    "image_base": "images/products/p_20261129_s042-base-f26eac2f.webp",
+    "pao_from_spec": true
   },
   {
     "id": "p_20261129_s045",
@@ -903,7 +917,8 @@
     "rating": null,
     "reaction": false,
     "notes": "",
-    "image_base": "images/products/p_20261129_s045-cc3f5d64.webp"
+    "image_base": "images/products/p_20261129_s045-cc3f5d64.webp",
+    "pao_from_spec": true
   },
   {
     "id": "p_20261129_s046",
@@ -924,7 +939,8 @@
     "rating": null,
     "reaction": false,
     "notes": "",
-    "image_base": "images/products/p_20261129_s046-e5bd7e7f.webp"
+    "image_base": "images/products/p_20261129_s046-e5bd7e7f.webp",
+    "pao_from_spec": true
   },
   {
     "id": "p_20261129_s047",
@@ -945,7 +961,8 @@
     "rating": null,
     "reaction": false,
     "notes": "",
-    "image_base": "images/products/p_20261129_s047-e884a5f5.webp"
+    "image_base": "images/products/p_20261129_s047-e884a5f5.webp",
+    "pao_from_spec": true
   },
   {
     "id": "p_20261129_s048",
@@ -961,12 +978,13 @@
     "purchased_at": null,
     "opened_at": null,
     "finished_at": null,
-    "pao_months": 12,
+    "pao_months": 18,
     "barcode": "",
     "rating": null,
     "reaction": false,
     "notes": "",
-    "image_base": "images/products/p_20261129_s048-f58904bb.webp"
+    "image_base": "images/products/p_20261129_s048-f58904bb.webp",
+    "pao_from_spec": true
   },
   {
     "id": "p_20261129_s049",
@@ -982,12 +1000,13 @@
     "purchased_at": "2026-11-23",
     "opened_at": "2026-11-23",
     "finished_at": null,
-    "pao_months": 12,
+    "pao_months": 18,
     "barcode": "",
     "rating": null,
     "reaction": false,
     "notes": "",
-    "image_base": "images/products/p_20261129_s049-6427ba5c.webp"
+    "image_base": "images/products/p_20261129_s049-6427ba5c.webp",
+    "pao_from_spec": true
   },
   {
     "id": "p_20261129_s050",
@@ -1003,12 +1022,13 @@
     "purchased_at": "2026-11-23",
     "opened_at": "2026-11-23",
     "finished_at": null,
-    "pao_months": 12,
+    "pao_months": 18,
     "barcode": "",
     "rating": null,
     "reaction": false,
     "notes": "",
-    "image_base": "images/products/p_20261129_s050-3a269769.webp"
+    "image_base": "images/products/p_20261129_s050-3a269769.webp",
+    "pao_from_spec": true
   },
   {
     "id": "p_20261129_s051",
@@ -1024,12 +1044,13 @@
     "purchased_at": "2026-11-23",
     "opened_at": "2026-11-23",
     "finished_at": null,
-    "pao_months": 12,
+    "pao_months": 18,
     "barcode": "",
     "rating": null,
     "reaction": false,
     "notes": "",
-    "image_base": "images/products/p_20261129_s051-ba374fb4.webp"
+    "image_base": "images/products/p_20261129_s051-ba374fb4.webp",
+    "pao_from_spec": true
   },
   {
     "id": "p_20261129_s052",
@@ -1050,7 +1071,8 @@
     "rating": null,
     "reaction": false,
     "notes": "",
-    "image_base": "images/products/p_20261129_s052-99e90291.webp"
+    "image_base": "images/products/p_20261129_s052-99e90291.webp",
+    "pao_from_spec": true
   },
   {
     "id": "p_20261129_s053",
@@ -1071,7 +1093,8 @@
     "rating": null,
     "reaction": false,
     "notes": "",
-    "image_base": "images/products/p_20261129_s053-bf1b91da.webp"
+    "image_base": "images/products/p_20261129_s053-bf1b91da.webp",
+    "pao_from_spec": true
   },
   {
     "id": "p_20261129_s054",
@@ -1092,7 +1115,8 @@
     "rating": null,
     "reaction": false,
     "notes": "",
-    "image_base": "images/products/p_20261129_s054-187f6798.webp"
+    "image_base": "images/products/p_20261129_s054-187f6798.webp",
+    "pao_from_spec": true
   },
   {
     "id": "p_20261129_s055",
@@ -1113,7 +1137,8 @@
     "rating": null,
     "reaction": false,
     "notes": "",
-    "image_base": "images/products/p_20261129_s055-655c597a.webp"
+    "image_base": "images/products/p_20261129_s055-655c597a.webp",
+    "pao_from_spec": true
   },
   {
     "id": "p_20261129_s056",
@@ -1141,7 +1166,8 @@
         "date": "2026-11-30",
         "text": "不會誇張，但仍能形成水光感的唇釉，顏色恰到好處的低飽和粉色，適合日常通勤"
       }
-    ]
+    ],
+    "pao_from_spec": true
   },
   {
     "id": "p_20261129_s057",
@@ -1478,7 +1504,8 @@
     "rating": null,
     "reaction": false,
     "notes": "Olive Young 以 US$8.71 結帳，價格依匯率約 32.6 換算",
-    "image_base": "images/products/p_20261129_s073-base-21f30254.webp"
+    "image_base": "images/products/p_20261129_s073-base-21f30254.webp",
+    "pao_from_spec": true
   },
   {
     "id": "p_20261129_s074",
@@ -1499,7 +1526,8 @@
     "rating": null,
     "reaction": false,
     "notes": "Olive Young 以 US$8.71 結帳，價格依匯率約 32.6 換算",
-    "image_base": "images/products/p_20261129_s074-base-f49fd0dd.webp"
+    "image_base": "images/products/p_20261129_s074-base-f49fd0dd.webp",
+    "pao_from_spec": true
   },
   {
     "id": "p_20261129_s075",
@@ -1520,7 +1548,8 @@
     "rating": null,
     "reaction": false,
     "notes": "Olive Young 以 US$8.86 結帳，價格依匯率約 32.6 換算",
-    "image_base": "images/products/p_20261129_s075-base-a1a1e815.webp"
+    "image_base": "images/products/p_20261129_s075-base-a1a1e815.webp",
+    "pao_from_spec": true
   },
   {
     "id": "p_20261129_s076",
@@ -1577,12 +1606,13 @@
     "purchased_at": "2026-08-30",
     "opened_at": null,
     "finished_at": null,
-    "pao_months": 12,
+    "pao_months": 6,
     "barcode": "",
     "rating": null,
     "reaction": false,
     "notes": "",
-    "stars": 3
+    "stars": 3,
+    "pao_from_spec": true
   },
   {
     "id": "p_20261129_s079",
@@ -1664,7 +1694,8 @@
     "barcode": "",
     "rating": null,
     "reaction": false,
-    "notes": "開封日只記到月份"
+    "notes": "開封日只記到月份",
+    "pao_from_spec": true
   },
   {
     "id": "p_20261130_s083",
@@ -1684,7 +1715,8 @@
     "barcode": "",
     "rating": null,
     "reaction": false,
-    "notes": ""
+    "notes": "",
+    "pao_from_spec": true
   },
   {
     "id": "p_20261130_s084",
@@ -1886,7 +1918,8 @@
     "barcode": "",
     "rating": null,
     "reaction": false,
-    "notes": "開封日以拿到的日期記"
+    "notes": "開封日以拿到的日期記",
+    "pao_from_spec": true
   },
   {
     "id": "p_20261130_s094",
@@ -1907,7 +1940,8 @@
     "barcode": "",
     "rating": null,
     "reaction": false,
-    "notes": "開封日以拿到的日期記"
+    "notes": "開封日以拿到的日期記",
+    "pao_from_spec": true
   },
   {
     "id": "p_20261130_s095",
@@ -1928,7 +1962,8 @@
     "barcode": "",
     "rating": null,
     "reaction": false,
-    "notes": "開封日以拿到的日期記"
+    "notes": "開封日以拿到的日期記",
+    "pao_from_spec": true
   },
   {
     "id": "p_20261130_s096",
@@ -1945,11 +1980,12 @@
     "purchased_at": "2026-06-06",
     "opened_at": "2026-06-06",
     "finished_at": null,
-    "pao_months": 12,
+    "pao_months": 18,
     "barcode": "",
     "rating": null,
     "reaction": false,
-    "notes": "開封日以拿到的日期記"
+    "notes": "開封日以拿到的日期記",
+    "pao_from_spec": true
   },
   {
     "id": "p_20261130_s097",
@@ -2048,7 +2084,7 @@
     "purchased_at": null,
     "opened_at": null,
     "finished_at": null,
-    "pao_months": 12,
+    "pao_months": 6,
     "barcode": "",
     "rating": null,
     "reaction": false
@@ -2068,7 +2104,7 @@
     "purchased_at": null,
     "opened_at": null,
     "finished_at": null,
-    "pao_months": 12,
+    "pao_months": 6,
     "barcode": "",
     "rating": null,
     "reaction": false
@@ -2088,7 +2124,7 @@
     "purchased_at": null,
     "opened_at": null,
     "finished_at": null,
-    "pao_months": 12,
+    "pao_months": 6,
     "barcode": "",
     "rating": null,
     "reaction": false
@@ -2108,7 +2144,7 @@
     "purchased_at": null,
     "opened_at": null,
     "finished_at": null,
-    "pao_months": 12,
+    "pao_months": 6,
     "barcode": "",
     "rating": null,
     "reaction": false
@@ -2128,7 +2164,7 @@
     "purchased_at": null,
     "opened_at": null,
     "finished_at": null,
-    "pao_months": 12,
+    "pao_months": 6,
     "barcode": "",
     "rating": null,
     "reaction": false
