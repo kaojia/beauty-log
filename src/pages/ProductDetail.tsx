@@ -3,6 +3,7 @@ import { PageHeader, ProductImage, Sheet, Stars } from '../components/ui'
 import { daysBetween, paoExpiry, ymd } from '../lib/date'
 import { go } from '../lib/route'
 import { deleteProduct, loadAllMonths, upsertProduct, useStore } from '../lib/store'
+import { composeReview, reviewQuestions } from '../lib/reviewQuestions'
 import { RATING_LABEL, STATUS_LABEL, type Product, type Rating } from '../lib/types'
 
 export default function ProductDetail({ productId }: { productId: string }) {
@@ -313,15 +314,23 @@ function FinishSheet({
 /** 使用心得：可以隨時新增一則，依日期由新到舊排列 */
 function Reviews({ product }: { product: Product }) {
   const [text, setText] = useState('')
+  const [picks, setPicks] = useState<Record<string, string>>({})
+  const [extras, setExtras] = useState<Record<string, string>>({})
   const [deleting, setDeleting] = useState<string | null>(null)
+  const qs = useMemo(() => reviewQuestions(product.category), [product.category])
   const reviews = [...(product.reviews ?? [])].sort((a, b) => b.date.localeCompare(a.date) || b.id.localeCompare(a.id))
+  const composed = composeReview(qs, picks, extras, text)
 
   const add = () => {
-    const t = text.trim()
-    if (!t) return
-    const r = { id: Date.now().toString(36), date: ymd(), text: t }
-    upsertProduct({ ...product, reviews: [...(product.reviews ?? []), r] }, false)
+    if (!composed) return
+    const r = { id: Date.now().toString(36), date: ymd(), text: composed }
+    const rating: Rating | null =
+      picks['會回購嗎'] === '會' ? 'repurchase' : picks['會回購嗎'] === '還好' ? 'ok' : picks['會回購嗎'] === '不會' ? 'never_again' : product.rating
+    const reaction = product.reaction || picks['刺激'] === '有'
+    upsertProduct({ ...product, rating, reaction, reviews: [...(product.reviews ?? []), r] }, false)
     setText('')
+    setPicks({})
+    setExtras({})
   }
 
   const remove = (id: string) => {
@@ -332,13 +341,47 @@ function Reviews({ product }: { product: Product }) {
   return (
     <section className="card space-y-3 p-4">
       <h3 className="font-bold">使用心得</h3>
-      <textarea
-        className="field min-h-24 text-sm"
-        placeholder="質地、妝效、膚況變化、會不會回購…"
-        value={text}
-        onChange={(e) => setText(e.target.value)}
-      />
-      <button className="btn btn-primary w-full" onClick={add} disabled={!text.trim()}>
+      <p className="text-xs text-stone-400">照著問題點選，想補充的再打字，空著的題目不會記進去。</p>
+      <div className="space-y-3">
+        {qs.map(({ q, options, placeholder }) => (
+          <div key={q} className="text-sm">
+            <div className="mb-1 text-stone-500">{q}</div>
+            {options && (
+              <div className="mb-1.5 flex flex-wrap gap-1.5">
+                {options.map((o) => {
+                  const on = picks[q] === o
+                  return (
+                    <button
+                      key={o}
+                      type="button"
+                      aria-pressed={on}
+                      onClick={() => setPicks((m) => ({ ...m, [q]: on ? '' : o }))}
+                      className={`rounded-full border px-3 py-1 text-sm ${
+                        on
+                          ? 'border-rose-ink bg-rose-ink text-white dark:border-rose-300 dark:bg-rose-300 dark:text-stone-900'
+                          : 'border-stone-200 dark:border-white/15'
+                      }`}
+                    >
+                      {o}
+                    </button>
+                  )
+                })}
+              </div>
+            )}
+            <input
+              className="field py-1.5 text-sm"
+              placeholder={placeholder ?? '補充（可略過）'}
+              value={extras[q] ?? ''}
+              onChange={(e) => setExtras((m) => ({ ...m, [q]: e.target.value }))}
+            />
+          </div>
+        ))}
+        <label className="block text-sm">
+          <span className="mb-1 block text-stone-500">其他想法</span>
+          <textarea className="field min-h-16 text-sm" value={text} onChange={(e) => setText(e.target.value)} />
+        </label>
+      </div>
+      <button className="btn btn-primary w-full" onClick={add} disabled={!composed}>
         新增心得
       </button>
       {reviews.length > 0 && (
