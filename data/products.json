@@ -498,7 +498,7 @@
     "brand": "WHIPPED",
     "category": "洗面乳",
     "size": "130g",
-    "price": null,
+    "price": 0,
     "source_url": "https://www.bringo.com.tw/products/whipped-%E8%90%8A%E5%A7%86%E9%85%AA%E6%A2%A8%E5%A5%B6%E6%B2%B9%E6%BD%94%E9%9D%A2%E4%B9%B3",
     "image": "images/products/p_20261129_s024-cfaed6ad.webp",
     "image_status": "done",
