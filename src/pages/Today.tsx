@@ -3,6 +3,7 @@ import { SortableList } from '../components/Sortable'
 import { Empty, PageHeader, ProductImage, Sheet } from '../components/ui'
 import { addDays, defaultSlot, monthOf, prettyDate, ymd } from '../lib/date'
 import { go, useRoute } from '../lib/route'
+import { categoryCompare, productCompare } from '../lib/order'
 import { loadMonth, setLog, setRoutine, setSettings, useStore } from '../lib/store'
 import { CATEGORY_ICON, SLOT_LABEL, categoryRank, type Product, type Routine, type Slot } from '../lib/types'
 
@@ -62,24 +63,14 @@ export default function TodayPage() {
   const catOrder = s.settings.category_order ?? []
   const prodOrder = s.settings.product_order ?? []
   const groups = useMemo(() => {
-    const rankOf = (list: string[], x: string) => {
-      const i = list.indexOf(x)
-      return i < 0 ? Infinity : i
-    }
-    const catCmp = (a: string, b: string) =>
-      rankOf(catOrder, a) - rankOf(catOrder, b) || categoryRank(a) - categoryRank(b) || a.localeCompare(b, 'zh-Hant')
+    const catCmp = categoryCompare(s.settings)
+    const prodCmp = productCompare(s.settings)
     const map = new Map<string, Product[]>()
     for (const p of items) map.set(p.category, [...(map.get(p.category) ?? []), p])
     return [...map.entries()]
       .sort(([a], [b]) => catCmp(a, b))
-      .map(([c, list]) => {
-        const sorted = [...list].sort((a, b) => {
-          const d = rankOf(prodOrder, a.id) - rankOf(prodOrder, b.id)
-          return Number.isNaN(d) || d === 0 ? `${a.brand}${a.name}`.localeCompare(`${b.brand}${b.name}`, 'zh-Hant') : d
-        })
-        return [c, sorted] as [string, Product[]]
-      })
-  }, [items, catOrder, prodOrder])
+      .map(([c, list]) => [c, [...list].sort(prodCmp)] as [string, Product[]])
+  }, [items, s.settings])
 
   const [sorting, setSorting] = useState(false)
   const [sortCats, setSortCats] = useState(true)

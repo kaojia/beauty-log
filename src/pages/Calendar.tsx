@@ -1,8 +1,10 @@
 import { useEffect, useMemo, useState } from 'react'
+import { SortableList } from '../components/Sortable'
 import { PageHeader, ProductImage, Sheet, SwipeRow } from '../components/ui'
 import { addMonths, daysBetween, monthOf, paoExpiry, prettyDate, ymd } from '../lib/date'
 import { go } from '../lib/route'
-import { loadMonth, setLog, useStore } from '../lib/store'
+import { applySubOrder, productCompare } from '../lib/order'
+import { loadMonth, setLog, setSettings, useStore } from '../lib/store'
 import { CATEGORY_ICON, RATING_LABEL, SLOT_LABEL, STATUS_LABEL, categoryRank, type DayLog, type Product, type Slot } from '../lib/types'
 
 const WEEK = ['日', '一', '二', '三', '四', '五', '六']
@@ -23,6 +25,8 @@ export default function CalendarPage() {
   const [cat, setCat] = useState(() => sessionStorage.getItem(CAT_KEY) ?? '')
   const [filter, setFilter] = useState('')
   const [peek, setPeek] = useState<Product | null>(null)
+  const [sorting, setSorting] = useState(false)
+  const cmp = useMemo(() => productCompare(s.settings), [s.settings])
 
   useEffect(() => {
     void loadMonth(month)
@@ -178,16 +182,28 @@ export default function CalendarPage() {
         </div>
       </div>
 
-      <Sheet open={!!selected} onClose={() => (setSelected(null), setSwiped(null))} title={selected ? prettyDate(selected) : ''}>
+      <Sheet open={!!selected} onClose={() => (setSelected(null), setSwiped(null), setSorting(false))} title={selected ? prettyDate(selected) : ''}>
         {selected && (
           <div className="space-y-4">
             {((log[selected]?.AM?.length ?? 0) + (log[selected]?.PM?.length ?? 0) > 0) && (
-              <p className="-mt-2 text-xs text-stone-400">點產品看詳細資料，往左滑可以從這一天的紀錄移除</p>
+              <div className="-mt-2 flex items-start justify-between gap-3">
+                <p className="text-xs text-stone-400">
+                  {sorting ? '按住右邊的 ≡ 上下拖曳，今日打卡的順序也會一起改' : '點產品看詳細資料，往左滑可以從這一天的紀錄移除'}
+                </p>
+                <button
+                  className={`shrink-0 text-xs font-semibold ${sorting ? 'text-rose-ink dark:text-rose-300' : 'text-stone-400'}`}
+                  onClick={() => (setSorting(!sorting), setSwiped(null))}
+                >
+                  {sorting ? '完成' : '↕ 排序'}
+                </button>
+              </div>
             )}
             {(['AM', 'PM'] as Slot[]).map((slot) => {
-              const ids = [...(log[selected]?.[slot] ?? [])].sort(
-                (a, b) => categoryRank(byId.get(a)?.category ?? '') - categoryRank(byId.get(b)?.category ?? ''),
-              )
+              const ids = [...(log[selected]?.[slot] ?? [])].sort((a, b) => {
+                const pa = byId.get(a)
+                const pb = byId.get(b)
+                return pa && pb ? cmp(pa, pb) : pa ? -1 : pb ? 1 : 0
+              })
               return (
                 <section key={slot}>
                   <h3 className="mb-2 text-sm font-semibold text-stone-500">
@@ -195,6 +211,29 @@ export default function CalendarPage() {
                   </h3>
                   {ids.length === 0 ? (
                     <p className="text-sm text-stone-400">沒有記錄</p>
+                  ) : sorting ? (
+                    <SortableList
+                      items={ids}
+                      keyOf={(id) => id}
+                      gap={8}
+                      onReorder={(next) => {
+                        const known = next.filter((id) => byId.has(id))
+                        setSettings({ ...s.settings, product_order: applySubOrder(s.products, s.settings, known) })
+                      }}
+                      render={(id, handle, dragging) => {
+                        const p = byId.get(id)
+                        return (
+                          <div className={`flex items-center gap-3 rounded-xl py-1 pl-1 ${dragging ? 'bg-white shadow-md dark:bg-[#2a2230]' : ''}`}>
+                            <ProductImage product={p} className="h-11 w-11 shrink-0 rounded-lg" />
+                            <div className="min-w-0 flex-1">
+                              <div className="truncate text-xs text-stone-400">{p?.brand}</div>
+                              <div className="truncate text-sm font-medium">{p?.name ?? '（已刪除的產品）'}</div>
+                            </div>
+                            {p ? handle : <span className="w-10" />}
+                          </div>
+                        )
+                      }}
+                    />
                   ) : (
                     <ul className="space-y-2">
                       {ids.map((id) => {
