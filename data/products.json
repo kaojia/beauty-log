@@ -2490,5 +2490,25 @@
     "rating": null,
     "reaction": false,
     "notes": ""
+  },
+  {
+    "id": "p_20261202_s121",
+    "brand": "BIOHEAL BOH",
+    "name": "Probioderm 3D Lifting Cream Mist 膠原拉提噴霧 小樣",
+    "category": "化妝水",
+    "size": "",
+    "price": null,
+    "source_url": "https://www.dodoskin.com/products/bioheal-boh-probioderm-3d-lifting-cream-mist-100ml",
+    "image": null,
+    "image_status": "pending",
+    "status": "stock",
+    "purchased_at": null,
+    "opened_at": null,
+    "finished_at": null,
+    "pao_months": 12,
+    "barcode": "",
+    "rating": null,
+    "reaction": false,
+    "notes": "小樣"
   }
 ]
