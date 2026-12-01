@@ -2470,5 +2470,25 @@
     "rating": null,
     "reaction": false,
     "notes": ""
+  },
+  {
+    "id": "p_20261202_s120",
+    "brand": "The Ordinary",
+    "name": "杜鵑花酸 Azelaic Acid Suspension 10% 30ml",
+    "category": "功效精華",
+    "size": "30ml",
+    "price": null,
+    "source_url": "https://theordinary.com/en-us/azelaic-acid-suspension-10-exfoliator-100407.html",
+    "image": null,
+    "image_status": "pending",
+    "status": "in_use",
+    "purchased_at": null,
+    "opened_at": "2026-12-02",
+    "finished_at": null,
+    "pao_months": 12,
+    "barcode": "",
+    "rating": null,
+    "reaction": false,
+    "notes": ""
   }
 ]
