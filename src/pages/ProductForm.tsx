@@ -47,10 +47,30 @@ function Field({ label, children, onClear }: { label: string; children: ReactNod
   )
 }
 
-export default function ProductForm({ productId }: { productId?: string }) {
+/** 複製產品：保留品牌、品名、類別、容量、價格、圖片等資料，清掉使用紀錄與日期 */
+function copyOf(src: Product): Product {
+  const status = src.status === 'finished' ? 'in_use' : src.status
+  const { reviews: _r, discarded: _d, stars: _s, ...rest } = src
+  return {
+    ...blank(),
+    ...rest,
+    id: newProductId(),
+    status,
+    purchased_at: null,
+    opened_at: status === 'in_use' ? ymd() : null,
+    finished_at: null,
+    rating: null,
+    reaction: false,
+    barcode: '',
+  }
+}
+
+export default function ProductForm({ productId, copyFromId }: { productId?: string; copyFromId?: string }) {
   const s = useStore()
   const existing = productId ? s.products.find((p) => p.id === productId) : undefined
-  const [p, setP] = useState<Product>(() => ({ ...blank(), ...existing }))
+  const source = copyFromId ? s.products.find((p) => p.id === copyFromId) : undefined
+  const [p, setP] = useState<Product>(() => (source ? copyOf(source) : { ...blank(), ...existing }))
+  const copied = useRef(!!source)
   const [img, setImg] = useState<{ base64: string; ext: string; dataUrl: string } | null>(null)
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState('')
@@ -61,15 +81,21 @@ export default function ProductForm({ productId }: { productId?: string }) {
   useEffect(() => {
     if (existing && p.id !== existing.id) setP({ ...blank(), ...existing })
   }, [existing, p.id])
+  useEffect(() => {
+    if (source && !copied.current) {
+      copied.current = true
+      setP(copyOf(source))
+    }
+  }, [source])
 
   // 新增時開封期限跟著類別／品名帶預設值（自己改過就不再覆蓋）
-  const paoTouched = useRef(false)
+  const paoTouched = useRef(!!copyFromId)
   const paoDefault = defaultPao(p.category, p.name, s.settings)
   useEffect(() => {
     if (!productId && !paoTouched.current) setP((x) => (x.pao_months === paoDefault ? x : { ...x, pao_months: paoDefault }))
   }, [productId, paoDefault])
 
-  const similar = isNew ? findSimilar(p, s.products) : []
+  const similar = isNew && !copyFromId ? findSimilar(p, s.products) : []
   const sameCat = s.products.filter((x) => x.category === p.category && x.status !== 'finished')
 
   if (productId && !existing) {
@@ -149,7 +175,7 @@ export default function ProductForm({ productId }: { productId?: string }) {
   return (
     <>
       <PageHeader
-        title={isNew ? '新增產品' : '編輯產品'}
+        title={copyFromId ? '複製產品' : isNew ? '新增產品' : '編輯產品'}
         left={
           <button className="text-sm text-stone-500" onClick={() => back('/products')}>
             取消

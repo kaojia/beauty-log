@@ -25,7 +25,7 @@ export default function App() {
   let page
   if (!hasToken || section === 'settings') page = <SettingsPage firstRun={!hasToken} />
   else if (section === 'calendar') page = <CalendarPage />
-  else if (section === 'products' && id === 'new') page = <ProductForm />
+  else if (section === 'products' && id === 'new') page = <ProductForm key={route.query.get('from') ?? 'new'} copyFromId={route.query.get('from') ?? undefined} />
   else if (section === 'products' && id && sub === 'edit') page = <ProductForm productId={id} />
   else if (section === 'products' && id) page = <ProductDetail productId={id} />
   else if (section === 'products') page = <ProductsPage />

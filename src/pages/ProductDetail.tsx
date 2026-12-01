@@ -175,6 +175,10 @@ export default function ProductDetail({ productId }: { productId: string }) {
 
         <Reviews product={p} />
 
+        <button className="btn btn-ghost w-full" onClick={() => go(`/products/new?from=${p.id}`)}>
+          📋 複製成新產品
+        </button>
+
         {confirmDelete ? (
           <div className="card space-y-3 p-4 text-center">
             <p className="text-sm">確定要刪除「{p.name}」？打卡紀錄會保留，但月曆上會顯示為已刪除的產品。</p>
