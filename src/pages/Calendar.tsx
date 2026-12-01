@@ -1,9 +1,9 @@
 import { useEffect, useMemo, useState } from 'react'
 import { PageHeader, ProductImage, Sheet, SwipeRow } from '../components/ui'
-import { addMonths, monthOf, prettyDate, ymd } from '../lib/date'
+import { addMonths, daysBetween, monthOf, paoExpiry, prettyDate, ymd } from '../lib/date'
 import { go } from '../lib/route'
 import { loadMonth, setLog, useStore } from '../lib/store'
-import { CATEGORY_ICON, SLOT_LABEL, categoryRank, type DayLog, type Product, type Slot } from '../lib/types'
+import { CATEGORY_ICON, RATING_LABEL, SLOT_LABEL, STATUS_LABEL, categoryRank, type DayLog, type Product, type Slot } from '../lib/types'
 
 const WEEK = ['日', '一', '二', '三', '四', '五', '六']
 const MAX_THUMBS = 4
@@ -22,6 +22,7 @@ export default function CalendarPage() {
   const [swiped, setSwiped] = useState<string | null>(null) // 左滑打開的那一列（slot:id）
   const [cat, setCat] = useState(() => sessionStorage.getItem(CAT_KEY) ?? '')
   const [filter, setFilter] = useState('')
+  const [peek, setPeek] = useState<Product | null>(null)
 
   useEffect(() => {
     void loadMonth(month)
@@ -181,7 +182,7 @@ export default function CalendarPage() {
         {selected && (
           <div className="space-y-4">
             {((log[selected]?.AM?.length ?? 0) + (log[selected]?.PM?.length ?? 0) > 0) && (
-              <p className="-mt-2 text-xs text-stone-400">往左滑可以把產品從這一天的紀錄移除</p>
+              <p className="-mt-2 text-xs text-stone-400">點產品看詳細資料，往左滑可以從這一天的紀錄移除</p>
             )}
             {(['AM', 'PM'] as Slot[]).map((slot) => {
               const ids = [...(log[selected]?.[slot] ?? [])].sort(
@@ -208,6 +209,7 @@ export default function CalendarPage() {
                                 setLog(selected, slot, (log[selected]?.[slot] ?? []).filter((x) => x !== id))
                                 setSwiped(null)
                               }}
+                              onTap={p ? () => setPeek(p) : undefined}
                             >
                             <div className={`flex items-center gap-3 py-1 pr-1 ${on ? '' : 'opacity-40'}`}>
                             <ProductImage product={p} className="h-11 w-11 shrink-0 rounded-lg" />
@@ -241,7 +243,62 @@ export default function CalendarPage() {
           </div>
         )}
       </Sheet>
+      <Sheet open={!!peek} onClose={() => setPeek(null)}>
+        {peek && <ProductPeek product={byId.get(peek.id) ?? peek} log={log} />}
+      </Sheet>
     </>
+  )
+}
+
+/** 月曆點產品跳出的簡要資訊 */
+function ProductPeek({ product: p, log }: { product: Product; log: Record<string, DayLog> }) {
+  const today = ymd()
+  const end = p.finished_at ?? today
+  const openedDays = p.opened_at ? daysBetween(p.opened_at, end) + 1 : null
+  const expiry = p.opened_at && p.pao_months ? paoExpiry(p.opened_at, p.pao_months) : null
+  const paoLeft = expiry && p.status !== 'finished' ? daysBetween(today, expiry) : null
+  const monthUses = Object.values(log).reduce((n, d) => n + (d.AM?.includes(p.id) ? 1 : 0) + (d.PM?.includes(p.id) ? 1 : 0), 0)
+  const latest = [...(p.reviews ?? [])].sort((a, b) => b.date.localeCompare(a.date) || b.id.localeCompare(a.id))[0]
+  const rows: [string, string | null][] = [
+    ['類別', `${CATEGORY_ICON[p.category] ?? ''} ${p.category}`],
+    ['狀態', STATUS_LABEL[p.status]],
+    ['開封日', p.opened_at ? `${p.opened_at}（第 ${openedDays} 天）` : null],
+    ['開封期限', paoLeft === null ? (expiry ? `到 ${expiry}` : null) : paoLeft < 0 ? `已過期 ${-paoLeft} 天` : `還剩 ${paoLeft} 天（${expiry}）`],
+    ['這個月', monthUses ? `用了 ${monthUses} 次` : null],
+    ['容量', p.size || null],
+    ['價格', p.price != null ? `$${p.price}` : null],
+    ['評價', p.rating ? RATING_LABEL[p.rating] : null],
+  ]
+  return (
+    <div className="space-y-4">
+      <div className="flex items-center gap-4">
+        <ProductImage product={p} className="h-24 w-24 shrink-0 rounded-2xl" />
+        <div className="min-w-0">
+          <div className="text-sm text-stone-400">{p.brand}</div>
+          <div className="font-bold leading-snug">{p.name}</div>
+          {p.reaction && <div className="mt-1 text-xs text-red-500">⚠️ 用了不舒服</div>}
+        </div>
+      </div>
+      <dl className="divide-y divide-stone-100 text-sm dark:divide-white/10">
+        {rows
+          .filter((r): r is [string, string] => !!r[1])
+          .map(([k, v]) => (
+            <div key={k} className="flex justify-between gap-4 py-2">
+              <dt className="shrink-0 text-stone-400">{k}</dt>
+              <dd className={`text-right ${k === '開封期限' && paoLeft !== null && paoLeft < 30 ? 'text-red-500' : ''}`}>{v}</dd>
+            </div>
+          ))}
+      </dl>
+      {latest && (
+        <div className="rounded-xl bg-stone-50 p-3 text-sm dark:bg-white/5">
+          <div className="mb-1 text-xs text-stone-400">最新心得・{latest.date}</div>
+          <p className="line-clamp-4 whitespace-pre-wrap break-words">{latest.text}</p>
+        </div>
+      )}
+      <button className="btn btn-soft w-full py-3" onClick={() => go(`/products/${p.id}`)}>
+        查看完整資料
+      </button>
+    </div>
   )
 }
 

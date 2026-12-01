@@ -193,12 +193,15 @@ export function SwipeRow({
   open,
   onOpenChange,
   onDelete,
+  onTap,
   label = '刪除',
 }: {
   children: ReactNode
   open: boolean
   onOpenChange: (open: boolean) => void
   onDelete: () => void
+  /** 沒滑動、只是點一下時呼叫（開著刪除鈕時點一下只會關回去） */
+  onTap?: () => void
   label?: string
 }) {
   const start = useRef<{ x: number; y: number; base: number } | null>(null)
@@ -225,6 +228,7 @@ export function SwipeRow({
   const up = () => {
     if (axis.current === 'x' && drag !== null) onOpenChange(drag < -SWIPE_W / 2)
     else if (!axis.current && open) onOpenChange(false) // 開著時點一下就關回去
+    else if (!axis.current && start.current) onTap?.()
     start.current = null
     axis.current = null
     setDrag(null)
