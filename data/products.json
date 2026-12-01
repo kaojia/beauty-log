@@ -2449,5 +2449,26 @@
     "rating": null,
     "reaction": false,
     "notes": "小樣"
+  },
+  {
+    "id": "p_20261202_s119",
+    "brand": "BIOHEAL BOH",
+    "name": "Probioderm 3D Lifting Eye & Wrinkle Cream 膠原拉提眼霜（紫）",
+    "category": "眼霜",
+    "size": "25ml",
+    "price": null,
+    "source_url": "https://www.cosme.net/variations/1233976/",
+    "image": null,
+    "image_status": "pending",
+    "status": "in_use",
+    "purchased_at": null,
+    "opened_at": null,
+    "finished_at": null,
+    "pao_months": 12,
+    "pao_from_spec": true,
+    "barcode": "",
+    "rating": null,
+    "reaction": false,
+    "notes": ""
   }
 ]
