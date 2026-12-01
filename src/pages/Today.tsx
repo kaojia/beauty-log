@@ -1,8 +1,9 @@
-import { useEffect, useMemo, useState } from 'react'
+import { useEffect, useMemo, useState, type ReactNode } from 'react'
+import { SortableList } from '../components/Sortable'
 import { Empty, PageHeader, ProductImage, Sheet } from '../components/ui'
 import { addDays, defaultSlot, monthOf, prettyDate, ymd } from '../lib/date'
 import { go, useRoute } from '../lib/route'
-import { loadMonth, setLog, setRoutine, useStore } from '../lib/store'
+import { loadMonth, setLog, setRoutine, setSettings, useStore } from '../lib/store'
 import { CATEGORY_ICON, SLOT_LABEL, categoryRank, type Product, type Routine, type Slot } from '../lib/types'
 
 // 輪流用、支數多的類別預設收合，只顯示已勾選的；收合狀態記在這台裝置
@@ -57,21 +58,39 @@ export default function TodayPage() {
     return [...inUse, ...extra].sort((a, b) => categoryRank(a.category) - categoryRank(b.category))
   }, [s.products, checked])
 
-  // 依類別分組（類別內依品牌、品名排序）
+  // 依類別分組：類別、產品都照自己拖曳排好的順序；沒排過的照預設（類別使用順序、品牌品名）
+  const catOrder = s.settings.category_order ?? []
+  const prodOrder = s.settings.product_order ?? []
   const groups = useMemo(() => {
-    const out: [string, Product[]][] = []
-    for (const p of [...items].sort(
-      (a, b) =>
-        categoryRank(a.category) - categoryRank(b.category) ||
-        a.category.localeCompare(b.category, 'zh-Hant') ||
-        `${a.brand}${a.name}`.localeCompare(`${b.brand}${b.name}`, 'zh-Hant'),
-    )) {
-      const last = out[out.length - 1]
-      if (last && last[0] === p.category) last[1].push(p)
-      else out.push([p.category, [p]])
+    const rankOf = (list: string[], x: string) => {
+      const i = list.indexOf(x)
+      return i < 0 ? Infinity : i
     }
-    return out
-  }, [items])
+    const catCmp = (a: string, b: string) =>
+      rankOf(catOrder, a) - rankOf(catOrder, b) || categoryRank(a) - categoryRank(b) || a.localeCompare(b, 'zh-Hant')
+    const map = new Map<string, Product[]>()
+    for (const p of items) map.set(p.category, [...(map.get(p.category) ?? []), p])
+    return [...map.entries()]
+      .sort(([a], [b]) => catCmp(a, b))
+      .map(([c, list]) => {
+        const sorted = [...list].sort((a, b) => {
+          const d = rankOf(prodOrder, a.id) - rankOf(prodOrder, b.id)
+          return Number.isNaN(d) || d === 0 ? `${a.brand}${a.name}`.localeCompare(`${b.brand}${b.name}`, 'zh-Hant') : d
+        })
+        return [c, sorted] as [string, Product[]]
+      })
+  }, [items, catOrder, prodOrder])
+
+  const [sorting, setSorting] = useState(false)
+  const [sortCats, setSortCats] = useState(true)
+  // 把目前畫面上的完整順序存起來（之後新加的產品會排在類別最後）
+  const saveOrder = (cats: string[], byCat: Map<string, Product[]>) => {
+    const keepCats = catOrder.filter((c) => !cats.includes(c))
+    const ids = cats.flatMap((c) => (byCat.get(c) ?? []).map((p) => p.id))
+    const keepIds = prodOrder.filter((id) => !ids.includes(id))
+    setSettings({ ...s.settings, category_order: [...cats, ...keepCats], product_order: [...ids, ...keepIds] })
+  }
+  const groupMap = () => new Map(groups.map(([c, l]) => [c, l]))
 
   const allCollapsed = groups.length > 0 && groups.every(([c]) => collapsed.includes(c))
 
@@ -180,9 +199,12 @@ export default function TodayPage() {
                 )
               })}
             </div>
-            {groups.length > 1 && (
-              <div className="flex justify-end">
-                <button
+            {groups.length > 0 && (
+              <div className="flex items-center justify-between">
+                <button className="text-xs text-stone-400" onClick={() => setSorting(true)}>
+                  ↕ 調整順序
+                </button>
+                {groups.length > 1 && <button
                   className="text-xs text-stone-400"
                   onClick={() => {
                     const names = groups.map(([c]) => c)
@@ -192,7 +214,7 @@ export default function TodayPage() {
                   }}
                 >
                   {allCollapsed ? '全部展開 ▾' : '全部收合 ▴'}
-                </button>
+                </button>}
               </div>
             )}
             {groups.map(([c, list]) => {
@@ -321,11 +343,91 @@ export default function TodayPage() {
         </div>
       </Sheet>
 
+      {sorting && (
+        <div className="fixed inset-0 z-40 overflow-y-auto bg-[#fdf8f9] dark:bg-[#17121a]">
+          <div
+            style={{ paddingTop: 'env(safe-area-inset-top)' }}
+            className="sticky top-0 z-20 flex items-center justify-between bg-[#fdf8f9]/95 px-4 py-3 backdrop-blur dark:bg-[#17121a]/95"
+          >
+            <button
+              className="text-sm text-stone-500"
+              onClick={() => setSettings({ ...s.settings, category_order: undefined, product_order: undefined })}
+            >
+              恢復預設
+            </button>
+            <h2 className="font-bold">調整順序</h2>
+            <button className="text-sm font-bold text-rose-ink dark:text-rose-300" onClick={() => setSorting(false)}>
+              完成
+            </button>
+          </div>
+          <div className="space-y-2 px-4 pb-3">
+            <div className="seg">
+              <button aria-pressed={sortCats} onClick={() => setSortCats(true)}>
+                排類別
+              </button>
+              <button aria-pressed={!sortCats} onClick={() => setSortCats(false)}>
+                排產品
+              </button>
+            </div>
+            <p className="text-xs text-stone-400">
+              {sortCats ? '按住右邊的 ≡ 上下拖曳，調整類別的先後。' : '按住產品右邊的 ≡ 上下拖曳，在同一類別裡調整先後。'}
+            </p>
+          </div>
+          <div className="px-4 pb-10">
+            <SortableList
+              items={groups}
+              keyOf={([c]) => c}
+              gap={12}
+              onReorder={(next) => saveOrder(next.map(([c]) => c), groupMap())}
+              render={([c, list], handle, dragging) => (
+                <section className={`card p-2 ${dragging ? 'shadow-lg ring-2 ring-rose-ink/40' : ''}`}>
+                  <div className={`flex items-center gap-2 pl-2 text-sm font-bold text-stone-600 dark:text-stone-300 ${sortCats ? '' : 'py-2'}`}>
+                    <span>{CATEGORY_ICON[c] ?? '📦'}</span>
+                    <span className="flex-1">{c}</span>
+                    {sortCats ? handle : <span className="text-xs font-normal text-stone-400">{list.length} 個</span>}
+                  </div>
+                  {sortCats ? null : list.length > 1 ? (
+                    <SortableList
+                      items={list}
+                      keyOf={(p) => p.id}
+                      gap={4}
+                      onReorder={(nextList) => {
+                        const m = groupMap()
+                        m.set(c, nextList)
+                        saveOrder(groups.map(([x]) => x), m)
+                      }}
+                      render={(p, h, d) => <SortRow product={p} handle={h} dragging={d} />}
+                    />
+                  ) : (
+                    list.map((p) => <SortRow key={p.id} product={p} />)
+                  )}
+                </section>
+              )}
+            />
+          </div>
+        </div>
+      )}
+
       {toast && (
         <div className="fixed inset-x-0 top-20 z-50 flex justify-center">
           <div className="rounded-full bg-stone-900/85 px-4 py-2 text-sm text-white">{toast}</div>
         </div>
       )}
     </>
+  )
+}
+
+function SortRow({ product: p, handle, dragging }: { product: Product; handle?: ReactNode; dragging?: boolean }) {
+  return (
+    <div
+      className={`flex items-center gap-3 rounded-xl py-1 pl-2 ${dragging ? 'bg-white shadow-md dark:bg-[#2a2230]' : ''}`}
+    >
+      <ProductImage product={p} className="h-10 w-10 shrink-0 rounded-lg" />
+      <div className="min-w-0 flex-1">
+        <div className="truncate text-[11px] text-stone-400">{p.brand}</div>
+        <div className="truncate text-sm">{p.name}</div>
+      </div>
+      {handle ?? <span className="w-10" />}
+    </div>
   )
 }

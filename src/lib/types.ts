@@ -82,6 +82,10 @@ export const RATING_LABEL: Record<Rating, string> = { repurchase: '會回購', o
 export interface AppSettings {
   /** 各類別開封後可用幾個月（沒設定就用 PAO_DEFAULT） */
   pao_defaults?: Record<string, number>
+  /** 今日打卡的類別順序（拖曳排序後記下；沒列到的照預設順序排在後面） */
+  category_order?: string[]
+  /** 今日打卡的產品順序（類別內依這個順序；沒列到的排在後面） */
+  product_order?: string[]
 }
 
 /** 開封後可用月數的預設值：一般保養品、彩妝多半 12 個月；液狀眼妝（睫毛膏、染眉膏）乾得快、容易滋生細菌，6 個月 */
