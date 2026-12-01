@@ -2429,5 +2429,25 @@
     "rating": null,
     "reaction": false,
     "notes": "小樣，買柚子潔面乳 130g 送的"
+  },
+  {
+    "id": "p_20261201_s118",
+    "name": "年糕潔面（綠）Fresh Green Rice Mochi Cleanser 小樣",
+    "brand": "Arencia",
+    "category": "洗面乳",
+    "size": "15g",
+    "price": null,
+    "source_url": "https://www.dodoskin.com/products/arencia-fresh-green-rice-mochi-cleanser-120g",
+    "image": "images/products/p_20261129_s023-da98e965.webp",
+    "image_status": "done",
+    "status": "stock",
+    "purchased_at": null,
+    "opened_at": null,
+    "finished_at": null,
+    "pao_months": 12,
+    "barcode": "",
+    "rating": null,
+    "reaction": false,
+    "notes": "小樣"
   }
 ]
