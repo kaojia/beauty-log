@@ -2550,5 +2550,25 @@
     "rating": null,
     "reaction": false,
     "notes": ""
+  },
+  {
+    "id": "p_20261202_s124",
+    "brand": "半山音",
+    "name": "短款四簇貓爪爪假睫毛",
+    "category": "眼妝",
+    "size": "64 簇",
+    "price": null,
+    "source_url": "",
+    "image": "images/products/p_20261202_s124-7b1b1a08.webp",
+    "image_status": "manual",
+    "status": "in_use",
+    "purchased_at": null,
+    "opened_at": null,
+    "finished_at": null,
+    "pao_months": 6,
+    "barcode": "",
+    "rating": null,
+    "reaction": false,
+    "notes": ""
   }
 ]
