@@ -2540,7 +2540,7 @@
     "price": null,
     "source_url": "https://empresskorea.com/product/fillimilli-no-glue-point-piece-lashes-04-crown-w-9mm/",
     "image": null,
-    "image_status": "pending",
+    "image_status": "failed",
     "status": "in_use",
     "purchased_at": null,
     "opened_at": null,
@@ -2549,6 +2549,7 @@
     "barcode": "",
     "rating": null,
     "reaction": false,
-    "notes": ""
+    "notes": "",
+    "image_error": "HTTP 403"
   }
 ]
