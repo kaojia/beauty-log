@@ -2530,5 +2530,25 @@
     "rating": null,
     "reaction": false,
     "notes": ""
+  },
+  {
+    "id": "p_20261202_s123",
+    "brand": "fillimilli",
+    "name": "免膠假睫毛 No Glue Point Piece Lashes 04 Crown W 9mm",
+    "category": "眼妝",
+    "size": "",
+    "price": null,
+    "source_url": "https://empresskorea.com/product/fillimilli-no-glue-point-piece-lashes-04-crown-w-9mm/",
+    "image": null,
+    "image_status": "pending",
+    "status": "in_use",
+    "purchased_at": null,
+    "opened_at": null,
+    "finished_at": null,
+    "pao_months": 6,
+    "barcode": "",
+    "rating": null,
+    "reaction": false,
+    "notes": ""
   }
 ]
