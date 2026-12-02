@@ -198,7 +198,7 @@
   },
   {
     "size": "50g",
-    "price": null,
+    "price": 295,
     "source_url": "https://www.tw.coupang.com/products/590454613573637?itemId=564336212754433&vendorItemId=564336208609280",
     "image": "images/products/p_20261129_s010-95f45389.webp",
     "image_status": "done",
@@ -210,7 +210,7 @@
     "barcode": "",
     "rating": null,
     "reaction": false,
-    "notes": "",
+    "notes": "價格是參考價（momo 2026/12），不是實際購買價",
     "id": "p_20261129_s010",
     "brand": "Kiss Me",
     "name": "Mommy 親子防水防曬乳 SPF50+",
@@ -2027,7 +2027,7 @@
     "name": "Collagen Night Wrapping Mask 膠原蛋白撕拉面膜",
     "category": "面膜",
     "size": "75ml",
-    "price": null,
+    "price": 541,
     "source_url": "https://global.oliveyoung.com/product/detail?prdtNo=GA251034562",
     "image": "images/products/p_20261130_s098-d619936e.webp",
     "image_status": "done",
@@ -2039,7 +2039,7 @@
     "barcode": "",
     "rating": null,
     "reaction": false,
-    "notes": "購買日只記到月份"
+    "notes": "購買日只記到月份\n價格是參考價（SHEIN 台灣 2026/12），不是實際購買價"
   },
   {
     "id": "p_20261130_s099",
@@ -2477,7 +2477,7 @@
     "name": "杜鵑花酸 Azelaic Acid Suspension 10% 30ml",
     "category": "功效精華",
     "size": "30ml",
-    "price": null,
+    "price": 711,
     "source_url": "https://theordinary.com/en-us/azelaic-acid-suspension-10-exfoliator-100407.html",
     "image": "images/products/p_20261202_s120-a9bc0cf2.webp",
     "image_status": "manual",
@@ -2489,7 +2489,7 @@
     "barcode": "",
     "rating": null,
     "reaction": false,
-    "notes": ""
+    "notes": "價格是參考價（Yahoo 購物 2026/12，8 折價），不是實際購買價"
   },
   {
     "id": "p_20261202_s121",
