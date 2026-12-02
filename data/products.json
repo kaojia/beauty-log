@@ -2496,7 +2496,7 @@
     "brand": "BIOHEAL BOH",
     "name": "泛醇積雪草修護噴霧乳液 Panthecell Repair Cica Cream Mist（綠）小樣",
     "category": "化妝水",
-    "size": "120ml",
+    "size": "",
     "price": null,
     "source_url": "https://www.dodoskin.com/products/newa-bioheal-boh-panthecell-repair-cica-cream-mist-120ml",
     "image": "images/products/p_20261202_s121-c796a488.webp",
@@ -2514,13 +2514,13 @@
   {
     "id": "p_20261202_s122",
     "brand": "MAKE UP FOR EVER",
-    "name": "HD Skin 柔焦蜜粉餅 迷你（紫）",
+    "name": "HD Skin 粉無痕光圈蜜粉餅（紫）",
     "category": "定妝",
     "size": "4.5g",
     "price": null,
-    "source_url": "https://www.adorebeauty.com.au/p/make-up-for-ever/make-up-for-ever-hd-skin-pressed-powder-4-5g-shade-0-1.html",
-    "image": null,
-    "image_status": "failed",
+    "source_url": "",
+    "image": "images/products/p_20261202_s122-c3c4270e.webp",
+    "image_status": "manual",
     "status": "in_use",
     "purchased_at": null,
     "opened_at": null,
@@ -2529,7 +2529,6 @@
     "barcode": "",
     "rating": null,
     "reaction": false,
-    "notes": "",
-    "image_error": "HTTP 403"
+    "notes": ""
   }
 ]
