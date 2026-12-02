@@ -859,7 +859,8 @@
     "reaction": false,
     "notes": "",
     "image_base": "images/products/p_20261129_s040-20908b40.webp",
-    "pao_from_spec": true
+    "pao_from_spec": true,
+    "expires_at": "2029-09-02"
   },
   {
     "id": "p_20261129_s041",
@@ -925,7 +926,8 @@
     "reaction": false,
     "notes": "",
     "image_base": "images/products/p_20261129_s045-cc3f5d64.webp",
-    "pao_from_spec": true
+    "pao_from_spec": true,
+    "expires_at": "2029-09-01"
   },
   {
     "id": "p_20261129_s046",
