@@ -2576,7 +2576,15 @@
     "barcode": "",
     "rating": null,
     "reaction": false,
-    "notes": ""
+    "notes": "",
+    "stars": 3,
+    "reviews": [
+      {
+        "id": "mx645acu",
+        "date": "2026-12-02",
+        "text": "歐美亞裔風格的睫毛，自帶眼線感，不過自身睫毛翹度可能會和睫毛打架，需先整理好"
+      }
+    ]
   },
   {
     "id": "p_20261202_s125",
