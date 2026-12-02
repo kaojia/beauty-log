@@ -2496,11 +2496,11 @@
     "brand": "BIOHEAL BOH",
     "name": "泛醇積雪草修護噴霧乳液 Panthecell Repair Cica Cream Mist（綠）小樣",
     "category": "化妝水",
-    "size": "",
+    "size": "120ml",
     "price": null,
     "source_url": "https://www.dodoskin.com/products/newa-bioheal-boh-panthecell-repair-cica-cream-mist-120ml",
-    "image": null,
-    "image_status": "pending",
+    "image": "images/products/p_20261202_s121-c796a488.webp",
+    "image_status": "done",
     "status": "stock",
     "purchased_at": null,
     "opened_at": null,
@@ -2520,7 +2520,7 @@
     "price": null,
     "source_url": "https://www.adorebeauty.com.au/p/make-up-for-ever/make-up-for-ever-hd-skin-pressed-powder-4-5g-shade-0-1.html",
     "image": null,
-    "image_status": "pending",
+    "image_status": "failed",
     "status": "in_use",
     "purchased_at": null,
     "opened_at": null,
@@ -2529,6 +2529,7 @@
     "barcode": "",
     "rating": null,
     "reaction": false,
-    "notes": ""
+    "notes": "",
+    "image_error": "HTTP 403"
   }
 ]
