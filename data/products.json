@@ -2910,5 +2910,25 @@
     "rating": null,
     "reaction": false,
     "notes": "Olive Young 同款"
+  },
+  {
+    "id": "p_20261202_s142",
+    "brand": "半山音",
+    "name": "短款 ACE 假睫毛 9mm",
+    "category": "免膠假睫毛",
+    "size": "80 簇",
+    "price": null,
+    "source_url": "",
+    "image": "images/products/p_20261202_s142-f2702955.webp",
+    "image_status": "manual",
+    "status": "in_use",
+    "purchased_at": null,
+    "opened_at": null,
+    "finished_at": null,
+    "pao_months": 6,
+    "barcode": "",
+    "rating": null,
+    "reaction": false,
+    "notes": ""
   }
 ]
