@@ -2570,5 +2570,25 @@
     "rating": null,
     "reaction": false,
     "notes": ""
+  },
+  {
+    "id": "p_20261202_s125",
+    "brand": "半山音",
+    "name": "自然短款鳥系假睫毛 9mm",
+    "category": "眼妝",
+    "size": "64 簇",
+    "price": null,
+    "source_url": "",
+    "image": "images/products/p_20261202_s125-0b99f905.webp",
+    "image_status": "manual",
+    "status": "in_use",
+    "purchased_at": null,
+    "opened_at": null,
+    "finished_at": null,
+    "pao_months": 6,
+    "barcode": "",
+    "rating": null,
+    "reaction": false,
+    "notes": ""
   }
 ]
