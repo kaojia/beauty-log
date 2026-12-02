@@ -1,7 +1,7 @@
 // 購物前查詢：在店裡打幾個字，馬上看到手上有沒有、還剩幾瓶、上次用完覺得怎樣
 import { useMemo, useState } from 'react'
 import { PageHeader, ProductImage, Stars } from '../components/ui'
-import { daysBetween, paoExpiry, ymd } from '../lib/date'
+import { daysBetween, useBy, ymd } from '../lib/date'
 import { back, go } from '../lib/route'
 import { matchQuery } from '../lib/similar'
 import { useStore } from '../lib/store'
@@ -37,8 +37,9 @@ export default function SearchPage() {
 
   const detail = (p: Product) => {
     if (p.status === 'in_use') {
-      if (!p.opened_at) return '使用中'
-      const left = p.pao_months ? daysBetween(today, paoExpiry(p.opened_at, p.pao_months)) : null
+      const by = useBy(p)
+      const left = by ? daysBetween(today, by) : null
+      if (!p.opened_at) return left === null ? '使用中' : `使用中・${left < 0 ? `已過期 ${-left} 天` : `剩 ${left} 天到期`}`
       return `開封第 ${daysBetween(p.opened_at, today) + 1} 天${left !== null ? (left < 0 ? `・已過期 ${-left} 天` : `・剩 ${left} 天到期`) : ''}`
     }
     if (p.status === 'stock') return p.purchased_at ? `${p.purchased_at.replace(/-/g, '/')} 買的` : '囤貨中'

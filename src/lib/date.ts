@@ -37,6 +37,14 @@ export function paoExpiry(opened: string, months: number): string {
   return ymd(d)
 }
 
+/** 實際該用完的日子：開封後期限、保存期限，取比較早的那個 */
+export function useBy(p: { opened_at: string | null; pao_months: number | null; expires_at?: string | null }): string | null {
+  const pao = p.opened_at && p.pao_months ? paoExpiry(p.opened_at, p.pao_months) : null
+  const exp = p.expires_at || null
+  if (pao && exp) return pao < exp ? pao : exp
+  return pao ?? exp
+}
+
 const WEEK = ['日', '一', '二', '三', '四', '五', '六']
 export function prettyDate(s: string): string {
   const d = parseYmd(s)

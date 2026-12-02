@@ -18,6 +18,8 @@ export interface Product {
   opened_at: string | null
   finished_at: string | null
   pao_months: number | null
+  /** 保存期限（包裝上印的到期日，未開封也會過期） */
+  expires_at?: string | null
   /** pao_months 是照商品標示填的（不會被「套用類別預設」覆蓋） */
   pao_from_spec?: boolean
   barcode: string

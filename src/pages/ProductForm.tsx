@@ -62,6 +62,7 @@ function copyOf(src: Product): Product {
     rating: null,
     reaction: false,
     barcode: '',
+    expires_at: null,
   }
 }
 
@@ -285,6 +286,14 @@ export default function ProductForm({ productId, copyFromId }: { productId?: str
               type="date"
               value={p.opened_at ?? ''}
               onChange={(e) => set('opened_at', e.target.value || null)}
+            />
+          </Field>
+          <Field label="保存期限" onClear={p.expires_at ? () => set('expires_at', null) : undefined}>
+            <input
+              className="field"
+              type="date"
+              value={p.expires_at ?? ''}
+              onChange={(e) => set('expires_at', e.target.value || null)}
             />
           </Field>
           {p.status === 'finished' && (

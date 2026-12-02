@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from 'react'
 import { SortableList } from '../components/Sortable'
 import { PageHeader, ProductImage, Sheet, SwipeRow } from '../components/ui'
-import { addMonths, daysBetween, monthOf, paoExpiry, prettyDate, ymd } from '../lib/date'
+import { addMonths, daysBetween, monthOf, prettyDate, useBy, ymd } from '../lib/date'
 import { go } from '../lib/route'
 import { applySubOrder, productCompare } from '../lib/order'
 import { loadMonth, setLog, setSettings, useStore } from '../lib/store'
@@ -294,7 +294,7 @@ function ProductPeek({ product: p, log }: { product: Product; log: Record<string
   const today = ymd()
   const end = p.finished_at ?? today
   const openedDays = p.opened_at ? daysBetween(p.opened_at, end) + 1 : null
-  const expiry = p.opened_at && p.pao_months ? paoExpiry(p.opened_at, p.pao_months) : null
+  const expiry = useBy(p)
   const paoLeft = expiry && p.status !== 'finished' ? daysBetween(today, expiry) : null
   const monthUses = Object.values(log).reduce((n, d) => n + (d.AM?.includes(p.id) ? 1 : 0) + (d.PM?.includes(p.id) ? 1 : 0), 0)
   const latest = [...(p.reviews ?? [])].sort((a, b) => b.date.localeCompare(a.date) || b.id.localeCompare(a.id))[0]
@@ -302,7 +302,7 @@ function ProductPeek({ product: p, log }: { product: Product; log: Record<string
     ['類別', `${CATEGORY_ICON[p.category] ?? ''} ${p.category}`],
     ['狀態', STATUS_LABEL[p.status]],
     ['開封日', p.opened_at ? `${p.opened_at}（第 ${openedDays} 天）` : null],
-    ['開封期限', paoLeft === null ? (expiry ? `到 ${expiry}` : null) : paoLeft < 0 ? `已過期 ${-paoLeft} 天` : `還剩 ${paoLeft} 天（${expiry}）`],
+    ['到期', paoLeft === null ? (expiry ? `到 ${expiry}` : null) : paoLeft < 0 ? `已過期 ${-paoLeft} 天` : `還剩 ${paoLeft} 天（${expiry}）`],
     ['這個月', monthUses ? `用了 ${monthUses} 次` : null],
     ['容量', p.size || null],
     ['價格', p.price != null ? `$${p.price}` : null],
@@ -324,7 +324,7 @@ function ProductPeek({ product: p, log }: { product: Product; log: Record<string
           .map(([k, v]) => (
             <div key={k} className="flex justify-between gap-4 py-2">
               <dt className="shrink-0 text-stone-400">{k}</dt>
-              <dd className={`text-right ${k === '開封期限' && paoLeft !== null && paoLeft < 30 ? 'text-red-500' : ''}`}>{v}</dd>
+              <dd className={`text-right ${k === '到期' && paoLeft !== null && paoLeft < 30 ? 'text-red-500' : ''}`}>{v}</dd>
             </div>
           ))}
       </dl>

@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from 'react'
 import { PageHeader, ProductImage, Sheet, Stars } from '../components/ui'
-import { daysBetween, paoExpiry, ymd } from '../lib/date'
+import { daysBetween, paoExpiry, useBy, ymd } from '../lib/date'
 import { go } from '../lib/route'
 import { deleteProduct, loadAllMonths, upsertProduct, useStore } from '../lib/store'
 import { RATING_LABEL, STATUS_LABEL, type Product, type Rating } from '../lib/types'
@@ -48,7 +48,8 @@ export default function ProductDetail({ productId }: { productId: string }) {
   const end = p.finished_at ?? today
   const openedDays = p.opened_at ? daysBetween(p.opened_at, end) : null
   const expiry = p.opened_at && p.pao_months ? paoExpiry(p.opened_at, p.pao_months) : null
-  const paoLeft = expiry ? daysBetween(today, expiry) : null
+  const deadline = useBy(p)
+  const paoLeft = deadline ? daysBetween(today, deadline) : null
 
   const stats: { label: string; value: string; tone?: string }[] = [
     { label: '累計使用', value: loadingLogs && !usage.count ? '…' : `${usage.count} 次` },
@@ -57,7 +58,7 @@ export default function ProductDetail({ productId }: { productId: string }) {
       value: openedDays === null ? '—' : `${openedDays} 天`,
     },
     {
-      label: 'PAO 剩餘',
+      label: '到期剩餘',
       value: p.status === 'finished' || paoLeft === null ? '—' : paoLeft < 0 ? `過期 ${-paoLeft} 天` : `${paoLeft} 天`,
       tone: p.status !== 'finished' && paoLeft !== null && paoLeft < 30 ? 'text-red-500' : undefined,
     },
@@ -72,6 +73,7 @@ export default function ProductDetail({ productId }: { productId: string }) {
     [p.discarded ? '丟掉日' : '用完日', p.finished_at],
     ['評價', p.rating ? RATING_LABEL[p.rating] + (p.reaction ? '・用了不舒服' : '') : p.reaction ? '用了不舒服' : null],
     ['PAO', p.pao_months ? `${p.pao_months} 個月${expiry ? `（到 ${expiry}）` : ''}` : null],
+    ['保存期限', p.expires_at],
     ['最後使用', usage.last],
     ['備註', p.notes],
   ]

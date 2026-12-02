@@ -1,7 +1,7 @@
 // 統計頁的圖表：打卡熱力圖、使用排行、類別頻率、唇彩腮紅輪替、開封期限時間軸
 import { useMemo, useState, type ReactNode } from 'react'
 import { ProductImage } from '../components/ui'
-import { addDays, daysBetween, paoExpiry, parseYmd } from '../lib/date'
+import { addDays, daysBetween, parseYmd, useBy } from '../lib/date'
 import { go } from '../lib/route'
 import { CATEGORY_ICON, categoryRank, type MonthLog, type Product } from '../lib/types'
 
@@ -245,9 +245,9 @@ export function PaoTimeline({ products, today }: { products: Product[]; today: s
   const rows = useMemo(
     () =>
       products
-        .filter((p) => p.status === 'in_use' && p.opened_at && p.pao_months)
+        .filter((p) => p.status === 'in_use' && p.opened_at && useBy(p))
         .map((p) => {
-          const end = paoExpiry(p.opened_at!, p.pao_months!)
+          const end = useBy(p)!
           const total = Math.max(1, daysBetween(p.opened_at!, end))
           return { p, end, left: daysBetween(today, end), used: Math.min(1, Math.max(0, daysBetween(p.opened_at!, today) / total)) }
         })
