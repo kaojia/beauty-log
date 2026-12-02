@@ -815,7 +815,8 @@
     "notes": "",
     "image_url": "https://i.ebayimg.com/images/g/RCMAAeSwjZxqde4m/s-l1600.jpg",
     "image_base": "images/products/p_20261129_s038-d23ee233.webp",
-    "pao_from_spec": true
+    "pao_from_spec": true,
+    "expires_at": "2029-05-06"
   },
   {
     "id": "p_20261129_s039",
@@ -837,7 +838,8 @@
     "reaction": false,
     "notes": "",
     "image_base": "images/products/p_20261129_s039-06b9151e.webp",
-    "pao_from_spec": true
+    "pao_from_spec": true,
+    "expires_at": "2029-02-05"
   },
   {
     "id": "p_20261129_s040",
