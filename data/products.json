@@ -2538,9 +2538,9 @@
     "category": "眼妝",
     "size": "",
     "price": null,
-    "source_url": "https://empresskorea.com/product/fillimilli-no-glue-point-piece-lashes-04-crown-w-9mm/",
+    "source_url": "https://www.dodoskin.com/products/fillimilli-no-glue-point-piece-eyelash-tweezers-4-types",
     "image": null,
-    "image_status": "failed",
+    "image_status": "pending",
     "status": "in_use",
     "purchased_at": null,
     "opened_at": null,
@@ -2549,7 +2549,6 @@
     "barcode": "",
     "rating": null,
     "reaction": false,
-    "notes": "",
-    "image_error": "HTTP 403"
+    "notes": ""
   }
 ]
