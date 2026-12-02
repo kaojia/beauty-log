@@ -2494,13 +2494,13 @@
   {
     "id": "p_20261202_s121",
     "brand": "BIOHEAL BOH",
-    "name": "Probioderm 3D Lifting Cream Mist 膠原拉提噴霧 小樣",
+    "name": "泛醇積雪草修護噴霧乳液 Panthecell Repair Cica Cream Mist（綠）小樣",
     "category": "化妝水",
     "size": "",
     "price": null,
-    "source_url": "https://www.dodoskin.com/products/bioheal-boh-probioderm-3d-lifting-cream-mist-100ml",
-    "image": "images/products/p_20261202_s121-4c690a14.webp",
-    "image_status": "done",
+    "source_url": "https://www.dodoskin.com/products/newa-bioheal-boh-panthecell-repair-cica-cream-mist-120ml",
+    "image": null,
+    "image_status": "pending",
     "status": "stock",
     "purchased_at": null,
     "opened_at": null,
@@ -2510,5 +2510,25 @@
     "rating": null,
     "reaction": false,
     "notes": "小樣"
+  },
+  {
+    "id": "p_20261202_s122",
+    "brand": "MAKE UP FOR EVER",
+    "name": "HD Skin 柔焦蜜粉餅 迷你（紫）",
+    "category": "定妝",
+    "size": "4.5g",
+    "price": null,
+    "source_url": "https://www.adorebeauty.com.au/p/make-up-for-ever/make-up-for-ever-hd-skin-pressed-powder-4-5g-shade-0-1.html",
+    "image": null,
+    "image_status": "pending",
+    "status": "in_use",
+    "purchased_at": null,
+    "opened_at": null,
+    "finished_at": null,
+    "pao_months": 12,
+    "barcode": "",
+    "rating": null,
+    "reaction": false,
+    "notes": ""
   }
 ]
