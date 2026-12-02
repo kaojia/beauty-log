@@ -2549,7 +2549,14 @@
     "barcode": "",
     "rating": null,
     "reaction": false,
-    "notes": ""
+    "notes": "",
+    "reviews": [
+      {
+        "id": "mx6400fm",
+        "date": "2026-12-02",
+        "text": "令人問號的04號，雖寫9mm，但上面的睫毛長度遠超過其他型號的9mm，戴上去有種搞笑感？？"
+      }
+    ]
   },
   {
     "id": "p_20261202_s124",
