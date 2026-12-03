@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from 'react'
 import { PageHeader, ProductImage, Sheet, Stars } from '../components/ui'
+import { UsageTimeline, type ProductDays } from '../components/UsageTimeline'
 import { daysBetween, paoExpiry, useBy, ymd } from '../lib/date'
 import { go } from '../lib/route'
 import { deleteProduct, loadAllMonths, upsertProduct, useStore } from '../lib/store'
@@ -23,16 +24,19 @@ export default function ProductDetail({ productId }: { productId: string }) {
   const usage = useMemo(() => {
     let count = 0
     let last: string | null = null
+    const days: ProductDays = {}
     for (const month of Object.values(s.logs)) {
       for (const [date, day] of Object.entries(month)) {
-        const n = (day.AM?.includes(productId) ? 1 : 0) + (day.PM?.includes(productId) ? 1 : 0)
-        if (n) {
-          count += n
+        const AM = !!day.AM?.includes(productId)
+        const PM = !!day.PM?.includes(productId)
+        if (AM || PM) {
+          count += (AM ? 1 : 0) + (PM ? 1 : 0)
+          days[date] = { AM, PM }
           if (!last || date > last) last = date
         }
       }
     }
-    return { count, last }
+    return { count, last, days }
   }, [s.logs, productId])
 
   if (!p) {
@@ -129,6 +133,8 @@ export default function ProductDetail({ productId }: { productId: string }) {
             </div>
           ))}
         </div>
+
+        <UsageTimeline p={p} days={usage.days} today={today} loading={loadingLogs} />
 
         <dl className="card divide-y divide-stone-100 px-4 dark:divide-white/10">
           {rows
