@@ -282,7 +282,14 @@
     "reaction": false,
     "notes": "第二瓶\n價格是參考價（momo 2026/11 售價），不是實際購買價",
     "image_url": "https://thumbnail.coupangcdn.com/thumbnails/remote/640x640ex/image/retail/images/7115184267661-a8c18c59-782f-4282-ae94-b6c37aba2c78.jpg",
-    "stars": 4
+    "stars": 4,
+    "reviews": [
+      {
+        "id": "mxauc47i",
+        "date": "2026-12-06",
+        "text": "質地偏厚重像是乳液一樣，比較常的搭配是韓女水光三件套的使用，隔天臉確實會亮一點"
+      }
+    ]
   },
   {
     "id": "p_20261129_s014",
