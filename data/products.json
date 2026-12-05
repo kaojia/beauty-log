@@ -2950,5 +2950,25 @@
     "rating": null,
     "reaction": false,
     "notes": ""
+  },
+  {
+    "id": "p_20261205_s143",
+    "brand": "SHISEIDO 資生堂國際櫃",
+    "name": "超聚光活膚精華粉底 Revitalessence Skin Glow Foundation SPF30（白罐）",
+    "category": "底妝",
+    "size": "30ml",
+    "price": null,
+    "source_url": "https://www.woolworths.co.za/prod/_/A-511041476",
+    "image": null,
+    "image_status": "pending",
+    "status": "in_use",
+    "purchased_at": null,
+    "opened_at": null,
+    "finished_at": null,
+    "pao_months": 12,
+    "barcode": "",
+    "rating": null,
+    "reaction": false,
+    "notes": ""
   }
 ]
