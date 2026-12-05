@@ -3,7 +3,7 @@
 // - /assets/（檔名帶 hash）：快取優先
 // - 產品圖片（raw.githubusercontent.com）：先給快取，背景更新
 // - api.github.com：完全不攔截，資料一定是最新的
-const SHELL = 'shell-v1'
+const SHELL = 'shell-v2'
 const ASSETS = 'assets-v1'
 const IMAGES = 'images-v1'
 const BASE = new URL('./', self.location).pathname
