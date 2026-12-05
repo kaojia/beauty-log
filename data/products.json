@@ -2970,5 +2970,25 @@
     "rating": null,
     "reaction": false,
     "notes": ""
+  },
+  {
+    "id": "p_20261205_s144",
+    "brand": "KATE",
+    "name": "Jelly-Gloss Lasting Color Powder 果凍光蜜粉 PK 桜波",
+    "category": "定妝",
+    "size": "5.7g",
+    "price": null,
+    "source_url": "https://www.kao-kirei.com/ja/item/kbb/kate/4973167042779/",
+    "image": null,
+    "image_status": "pending",
+    "status": "in_use",
+    "purchased_at": null,
+    "opened_at": null,
+    "finished_at": null,
+    "pao_months": 12,
+    "barcode": "4973167042779",
+    "rating": null,
+    "reaction": false,
+    "notes": ""
   }
 ]
