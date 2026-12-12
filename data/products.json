@@ -1849,7 +1849,14 @@
     "pao_months": 12,
     "barcode": "",
     "rating": null,
-    "reaction": false
+    "reaction": false,
+    "reviews": [
+      {
+        "id": "mxkqskjt",
+        "date": "2026-12-13",
+        "text": "2026-12-12 小樣用完 1"
+      }
+    ]
   },
   {
     "id": "p_20261130_s089",
