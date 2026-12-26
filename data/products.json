@@ -3051,5 +3051,27 @@
     "rating": null,
     "reaction": false,
     "notes": ""
+  },
+  {
+    "id": "p_20261227_dhbm",
+    "name": "PDRN 粉紅胜肽精華 30ml",
+    "brand": "Medicube",
+    "category": "精華",
+    "size": "30ml",
+    "price": 470,
+    "source_url": "https://www.tw.coupang.com/products/21008317642184?itemId=21025333515456&vendorItemId=21093410496337",
+    "image": "images/products/p_20261129_s013-2ffa5fd9.webp",
+    "image_status": "pending",
+    "status": "stock",
+    "purchased_at": null,
+    "opened_at": null,
+    "finished_at": null,
+    "pao_months": 12,
+    "barcode": "",
+    "rating": null,
+    "reaction": false,
+    "notes": "第三瓶",
+    "image_url": "https://thumbnail.coupangcdn.com/thumbnails/remote/640x640ex/image/retail/images/7115184267661-a8c18c59-782f-4282-ae94-b6c37aba2c78.jpg",
+    "expires_at": null
   }
 ]
