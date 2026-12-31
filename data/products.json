@@ -3092,7 +3092,8 @@
     "reaction": false,
     "notes": "",
     "image": null,
-    "image_status": "pending"
+    "image_status": "failed",
+    "image_error": "The read operation timed out"
   },
   {
     "id": "p_20261231_s148",
@@ -3112,7 +3113,8 @@
     "reaction": false,
     "notes": "",
     "image": null,
-    "image_status": "pending"
+    "image_status": "failed",
+    "image_error": "The read operation timed out"
   },
   {
     "id": "p_20261231_s149",
@@ -3132,6 +3134,7 @@
     "reaction": false,
     "notes": "",
     "image": null,
-    "image_status": "pending"
+    "image_status": "failed",
+    "image_error": "HTTP 403"
   }
 ]
