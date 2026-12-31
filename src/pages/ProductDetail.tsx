@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from 'react'
 import { PageHeader, ProductImage, Sheet, Stars } from '../components/ui'
 import { UsageTimeline, type ProductDays } from '../components/UsageTimeline'
+import { BackfillCalendar } from '../components/Backfill'
 import { daysBetween, paoExpiry, useBy, ymd } from '../lib/date'
 import { go } from '../lib/route'
 import { deleteProduct, loadAllMonths, upsertProduct, useStore } from '../lib/store'
@@ -10,6 +11,7 @@ export default function ProductDetail({ productId }: { productId: string }) {
   const s = useStore()
   const p = s.products.find((x) => x.id === productId)
   const [loadingLogs, setLoadingLogs] = useState(true)
+  const [backfill, setBackfill] = useState(false)
   const [confirmDelete, setConfirmDelete] = useState(false)
   const [finishing, setFinishing] = useState<null | 'finish' | 'discard'>(null)
 
@@ -135,6 +137,12 @@ export default function ProductDetail({ productId }: { productId: string }) {
         </div>
 
         <UsageTimeline p={p} days={usage.days} today={today} loading={loadingLogs} />
+        <button className="btn btn-ghost -mt-2 w-full" onClick={() => setBackfill(true)}>
+          📅 補記使用日
+        </button>
+        <Sheet open={backfill} onClose={() => setBackfill(false)} title="補記使用日">
+          <BackfillCalendar product={p} />
+        </Sheet>
 
         <dl className="card divide-y divide-stone-100 px-4 dark:divide-white/10">
           {rows
