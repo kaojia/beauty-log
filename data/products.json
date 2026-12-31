@@ -1793,23 +1793,23 @@
   },
   {
     "id": "p_20261130_s086",
-    "brand": "La Roche-Posay 理膚寶水",
     "name": "全護清透亮顏防曬隔離乳 瑰蜜霜 UVIDEA Tone Up Rosy",
+    "brand": "La Roche-Posay 理膚寶水",
     "category": "防曬",
     "size": "30ml",
+    "price": 990,
     "source_url": "https://www.momoshop.com.tw/search/searchShop.jsp?keyword=%E7%90%86%E8%86%9A%E5%AF%B6%E6%B0%B4%20%E7%91%B0%E8%9C%9C%E9%9C%9C",
     "image": "images/products/p_20261130_s086-9279c778.webp",
-    "notes": "價格是參考價（momo 2026/11 30ml 組售價），不是實際購買價",
-    "price": 990,
     "image_status": "done",
     "status": "in_use",
     "purchased_at": null,
-    "opened_at": "2026-12-31",
+    "opened_at": "2026-12-30",
     "finished_at": null,
     "pao_months": 12,
     "barcode": "",
     "rating": null,
-    "reaction": false
+    "reaction": false,
+    "notes": "價格是參考價（momo 2026/11 30ml 組售價），不是實際購買價"
   },
   {
     "id": "p_20261130_s087",
