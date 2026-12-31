@@ -3080,7 +3080,7 @@
     "name": "Backstage Glow Face Palette 打亮盤 001 Universal",
     "category": "腮紅",
     "size": "10g",
-    "source_url": "https://www.brownthomas.com/beauty/make-up/palettes/backstage-glow-face-palette---001-universal/175276412.html",
+    "source_url": "https://www.dior.com/en_vn/beauty/products/Y0015002-",
     "status": "in_use",
     "pao_months": 12,
     "price": null,
@@ -3092,8 +3092,7 @@
     "reaction": false,
     "notes": "",
     "image": null,
-    "image_status": "failed",
-    "image_error": "HTTP 410"
+    "image_status": "pending"
   },
   {
     "id": "p_20261231_s148",
