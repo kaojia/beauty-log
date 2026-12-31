@@ -3092,7 +3092,8 @@
     "reaction": false,
     "notes": "",
     "image": null,
-    "image_status": "pending"
+    "image_status": "failed",
+    "image_error": "HTTP 403"
   },
   {
     "id": "p_20261231_s148",
@@ -3111,8 +3112,8 @@
     "rating": null,
     "reaction": false,
     "notes": "",
-    "image": null,
-    "image_status": "pending"
+    "image": "images/products/p_20261231_s148-3f9751da.webp",
+    "image_status": "done"
   },
   {
     "id": "p_20261231_s149",
@@ -3131,7 +3132,7 @@
     "rating": null,
     "reaction": false,
     "notes": "",
-    "image": null,
-    "image_status": "pending"
+    "image": "images/products/p_20261231_s149-b37bbb9b.webp",
+    "image_status": "done"
   }
 ]
