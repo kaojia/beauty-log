@@ -3137,13 +3137,13 @@
   {
     "id": "p_20270102_s150",
     "brand": "KATE",
-    "name": "凝光精華妝前乳 SPF30 PA++",
+    "name": "凝光精華妝前乳 Jelly Serum Primer SPF30 PA++",
     "category": "底妝",
     "size": "25g",
     "price": 500,
     "source_url": "https://www.cosme.net.tw/beautynews/31274",
-    "image": null,
-    "image_status": "failed",
+    "image": "images/products/p_20270102_s150-bd102107.webp",
+    "image_status": "manual",
     "status": "in_use",
     "purchased_at": null,
     "opened_at": "2027-01-02",
@@ -3152,7 +3152,6 @@
     "barcode": "",
     "rating": null,
     "reaction": false,
-    "notes": "價格是參考價（@cosme 台灣建議售價），不是實際購買價",
-    "image_error": "頁面上找不到 og:image / twitter:image / JSON-LD 圖片"
+    "notes": "價格是參考價（@cosme 台灣建議售價），不是實際購買價"
   }
 ]
